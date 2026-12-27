@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 Command Center Demo</title>
+<meta name="claude:search" content="A demo of a personal command center dashboard filled with sample data for a fictional consultant. Tick off tasks, log calls, water and sleep, see streaks, a weekly schedule, money targets, a growth scorecard and a goal mind map. Dark blue, glowing panels, like a futuristic planner app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060d1f;--bg2:#0b1630;--card:#0f1d3d;--card2:#13254d;--line:#1f3566;--ink:#e8efff;--mute:#8fa3cc;--blue:#3d8bff;--cyan:#5ec8ff;--coral:#ff6b5e;--good:#3ddc97;--glow:0 0 0 1px #1f3566,0 8px 30px -12px #3d8bff66}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#13306e 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.08;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:20;background:#060d1fe6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:auto;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;margin-right:auto}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.brand b{font-family:"Space Grotesk";font-size:18px}
+.brand small{color:var(--mute);display:block;font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;padding-bottom:2px}
+nav a{flex:none;scroll-snap-align:start;padding:9px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;border:1px solid transparent;min-height:40px;display:flex;align-items:center}
+nav a.on{color:var(--ink);background:var(--card2);border-color:var(--line);box-shadow:0 0 18px -6px var(--blue)}
+.calm{background:linear-gradient(135deg,#1b3a7a,#2a5bc4);border:0;border-radius:999px;padding:10px 16px;font-weight:700;min-height:44px;box-shadow:0 0 20px -6px var(--blue)}
+@media(min-width:900px){nav{width:auto}}
+</style>
+<header><div class="bar">
+<div class="brand"><span class="dot"></span><div><b id="brand-name">2027 Command Center</b> <span class="pill" style="margin-left:6px">Demo</span><small id="today-label"></small></div></div>
+<a class="calm" style="color:inherit;text-decoration:none" href="/#buy">Get your own</a><button class="calm" id="calm-btn">I need 10 minutes</button>
+<nav id="nav">
+<a href="#today">Today</a><a href="#focus">2027 Focus</a><a href="#week">This week</a><a href="#money">Money</a><a href="#growth">Growth</a><a href="#numbers">Week in numbers</a><a href="#inbox">Inbox</a>
+</nav>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:18px 16px 80px}
+.view{display:none}.view.on{display:block}
+.banner{display:none;margin-bottom:16px;padding:16px 18px;border-radius:16px;background:linear-gradient(120deg,#2a1d4f,#173a7a);border:1px solid #3b4f8f}
+.banner.on{display:block}
+.banner b{font-family:"Space Grotesk";font-size:20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border-radius:18px;padding:16px;box-shadow:var(--glow)}
+.card h2{font-size:22px;margin-bottom:4px}
+.card h3{font-size:16px;color:var(--mute);font-weight:600;margin-bottom:10px;font-family:Manrope}
+.s12{grid-column:span 12}.s8{grid-column:span 12}.s6{grid-column:span 12}.s4{grid-column:span 12}.s3{grid-column:span 6}
+@media(min-width:760px){.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}.s3{grid-column:span 3}}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#1a2d5c;color:var(--cyan);white-space:nowrap}
+.pill.cfin{color:#ffd0cb;background:#3a1f2e}.pill.cct{color:#bfe6ff;background:#123a5c}.pill.cmp{color:#d9d1ff;background:#2a2560}
+.mute{color:var(--mute)}
+.big{font-family:"Space Grotesk";font-size:44px;font-weight:700;line-height:1}
+.track{height:10px;border-radius:999px;background:#0a1530;overflow:hidden;border:1px solid var(--line)}
+.track i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:999px;transition:width .4s}
+.track.warn i{background:linear-gradient(90deg,#c4473d,var(--coral))}
+</style>
+<main>
+<div class="banner" id="family"><b>Family time.</b> <span class="mute">Phone away. Work picks back up tomorrow at 8:30.</span></div>
+
+<!-- TODAY -->
+<style>
+.hero{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:14px;background:#0a1734;border:1px solid var(--line);transition:.2s}
+.task.done{opacity:.55}
+.task.done .t{text-decoration:line-through}
+.chk{width:28px;height:28px;border-radius:9px;border:2px solid #3a5aa0;background:transparent;display:grid;place-items:center;flex:none}
+.task.done .chk{background:var(--blue);border-color:var(--blue);box-shadow:0 0 12px var(--blue)}
+.task.done .chk::after{content:"";width:10px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.t{font-weight:600}
+.why{font-size:13px;color:var(--mute);margin-top:4px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.counters{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ctr{background:#0a1734;border:1px solid var(--line);border-radius:14px;padding:12px}
+.ctr label{font-size:13px;color:var(--mute);display:block}
+.ctr .row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.ctr .n{font-family:"Space Grotesk";font-size:30px;font-weight:700;flex:1}
+.ctr .n small{font-size:14px;color:var(--mute);font-weight:500}
+.step{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:20px;font-weight:700}
+.water{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.water button{width:30px;height:40px;border-radius:6px 6px 10px 10px;border:2px solid #2f5aa8;background:transparent}
+.water button.f{background:linear-gradient(180deg,#5ec8ff,#2f6fe0);box-shadow:0 0 10px #3d8bff99}
+.toggles{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.tg{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0a1734;min-height:48px;text-align:left}
+.tg.on{border-color:var(--blue);background:#123063;box-shadow:0 0 14px -4px var(--blue)}
+.tg span{width:14px;height:14px;border-radius:50%;border:2px solid #4b6db3;flex:none}
+.tg.on span{background:var(--cyan);border-color:var(--cyan)}
+.streaks{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.stk{text-align:center;padding:12px 6px;border-radius:14px;background:#0a1734;border:1px solid var(--line)}
+.stk .big{font-size:34px}
+.stk div:last-child{font-size:12px;color:var(--mute);margin-top:4px}
+.cd{display:flex;flex-wrap:wrap;gap:8px}
+.cd div{flex:1 1 140px;padding:10px 12px;border-radius:12px;background:#0a1734;border:1px solid var(--line)}
+.cd b{font-family:"Space Grotesk";font-size:24px;display:block}
+.cd .soon b{color:var(--coral)}
+.sleep{display:flex;gap:6px;align-items:end;height:70px;margin-top:8px}
+.sleep i{flex:1;background:linear-gradient(180deg,#5ec8ff,#2f5aa8);border-radius:6px 6px 2px 2px;min-height:4px;opacity:.85}
+.sleep i.now{box-shadow:0 0 12px var(--cyan);opacity:1}
+</style>
+<section class="view" id="v-today">
+<div class="hero">
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:end">
+   <div><h2 id="day-title">Today</h2><div class="mute" id="day-sub"></div></div>
+   <div style="text-align:right"><div class="big" id="day-pct">0%</div><div class="mute" style="font-size:13px">done today</div></div>
+  </div>
+  <div class="track" style="margin:12px 0 14px"><i id="day-bar" style="width:0"></i></div>
+  <ul class="tasks" id="task-list"></ul>
+  <div class="mute" style="font-size:13px;margin-top:12px">Sample data for a fictional consultant, Alex. Tap anything: entries save in this browser.</div>
+ </div>
+ <div style="display:grid;gap:14px;align-content:start">
+  <div class="card" id="welcome" style="background:linear-gradient(135deg,#183a80,#0f1d3d)"><h2 style="font-size:20px">This is a demo with sample data</h2><p class="mute" style="margin:6px 0 14px">The full version starts with a short setup, then shows your own goals, daily numbers, schedule and mind map.</p><a class="calm" style="display:inline-block;color:inherit;text-decoration:none" href="/#buy">Get your own</a></div>
+  <div class="card"><h3>Deadlines</h3><div class="cd" id="countdowns"></div></div>
+  <div class="card"><h3>Today's numbers</h3><div class="counters" id="counters"></div></div>
+  <div class="card"><h3>Water (8 glasses)</h3><div class="water" id="water"></div>
+   <h3 style="margin-top:14px">Sleep last night</h3>
+   <div class="ctr"><div class="row"><button class="step" data-sl="-0.5" aria-label="Less sleep">−</button><div class="n" id="sleep-n">0<small> hrs</small></div><button class="step" data-sl="0.5" aria-label="More sleep">+</button></div><div class="sleep" id="sleep-bars"></div></div>
+  </div>
+ </div>
+</div>
+<div class="grid" style="margin-top:14px">
+ <div class="card s6"><h3>Habits</h3><div class="toggles" id="habits"></div></div>
+ <div class="card s6"><h3>Streaks</h3><div class="streaks" id="streaks"></div>
+  <p class="mute" style="font-size:13px;margin:12px 0 0">Calm days counts days you mark "Stayed calm." The calm button up top gives you 10 minutes to reset.</p></div>
+</div>
+</section>
+
+<!-- FOCUS -->
+<style>
+.mapwrap{position:relative}
+#map{width:100%;height:auto;display:block}
+.node{cursor:pointer}
+.node circle{transition:.2s}
+.node:hover circle,.node.on circle{filter:drop-shadow(0 0 10px #5ec8ff)}
+.detail h2{font-size:26px}
+.goals{margin:10px 0 0;padding-left:18px}
+.goals li{margin:6px 0}
+.detail a{color:var(--cyan)}
+</style>
+<section class="view" id="v-focus">
+<div class="grid">
+ <div class="card s8 mapwrap"><h2>2027 Focus</h2><div class="mute">Tap a branch to see its goals and the plan it comes from.</div><svg id="map" viewBox="0 0 800 560" role="img" aria-label="2027 focus map"></svg></div>
+ <div class="card s4 detail" id="focus-detail"></div>
+</div>
+</section>
+
+<!-- WEEK -->
+<style>
+.days{display:grid;gap:10px;grid-template-columns:repeat(7,minmax(150px,1fr))}
+.day{background:#0a1734;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:200px}
+.day.today{border-color:var(--cyan);box-shadow:0 0 18px -6px var(--cyan)}
+.day h3{font-family:"Space Grotesk";font-size:15px;color:var(--ink);margin-bottom:2px}
+.day .tag{font-size:12px;color:var(--mute);margin-bottom:8px}
+.day ol{margin:0;padding-left:18px;font-size:13.5px}
+.day li{margin:5px 0}
+.sched{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px 10px;align-items:stretch}
+.sched .tm{font-size:13px;color:var(--mute);padding-top:10px;text-align:right}
+.blk{padding:10px 12px;border-radius:12px;font-weight:600;font-size:14px;border:1px solid var(--line)}
+.blk small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}
+.b-sales{background:#13306b}.b-build{background:#14284f}.b-life{background:#2a1d4f}.b-vis{background:#103a52}
+.wins{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.wins li{padding:10px 12px;border-radius:12px;background:#0a1734;border:1px solid var(--line)}
+</style>
+<style>
+.calw{min-width:860px;user-select:none;-webkit-user-select:none}
+.calh{display:grid;grid-template-columns:54px repeat(7,minmax(0,1fr));gap:4px;margin-bottom:6px}
+.calh div{font-family:"Space Grotesk";font-size:14px;font-weight:600;padding:6px 8px;border-radius:10px;color:var(--mute)}
+.calh div.tdy{color:var(--ink);background:#123063;box-shadow:0 0 14px -6px var(--cyan)}
+.calb{position:relative;border-top:1px solid var(--line);cursor:copy}
+.calb .hr{position:absolute;left:54px;right:0;border-top:1px solid #16284f}
+.calb .hl{position:absolute;left:0;width:48px;text-align:right;font-size:12px;color:var(--mute);transform:translateY(-8px)}
+.calb .col{position:absolute;top:0;bottom:0;border-left:1px solid #16284f}
+.ev{position:absolute;border-radius:10px;padding:5px 8px;font-size:12.5px;line-height:1.25;overflow:hidden;border:1px solid #3d6fd0;cursor:grab;-webkit-touch-callout:none;box-shadow:0 4px 14px -6px #000}
+.ev b{display:block;font-weight:700;font-size:13px}
+.ev small{color:#bcd0f5}
+.ev.drag{cursor:grabbing;opacity:.92;box-shadow:0 0 0 2px var(--cyan),0 12px 28px -8px #000;z-index:5}
+.ev .rz{position:absolute;left:0;right:0;bottom:0;height:10px;cursor:ns-resize}
+@media(pointer:coarse){.ev .rz{height:min(20px,45%)}}
+.ev .rz::after{content:"";position:absolute;left:50%;bottom:3px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:#ffffff55}
+#ed{position:fixed;inset:0;z-index:55;background:#030817d9;display:none;place-items:center;padding:20px}
+#ed.on{display:grid}
+.edb{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(420px,100%)}
+.edb input,.edb select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#081431;font-size:16px;margin:6px 0 12px}
+.edb .row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.edb button{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-weight:700;min-height:44px}
+.edb .pri{background:var(--blue);border-color:var(--blue)}
+.edb .del{color:#ffb3ab}
+</style>
+<section class="view" id="v-week">
+<div class="card" style="margin-bottom:14px"><h2>Week calendar</h2><div class="mute">Drag a block to move it to another time or day. Drag its bottom edge to make it longer or shorter. On a touchscreen, press and hold first, then drag. Tap a block to rename or delete it; tap an empty spot to add one.</div>
+ <div class="scroll" style="margin-top:12px"><div class="calw" id="cal"></div></div>
+ <div style="margin-top:10px"><button class="tg" id="cal-reset" style="display:inline-flex;min-height:40px">Reset this week's calendar</button></div></div>
+
+<div class="card"><h2 id="week-title">This week</h2><div class="mute">Day by day, in order. Every workday also has sales calls 11–1, a LinkedIn post, 30 minutes of learning and the journal.</div>
+ <div class="scroll" style="margin-top:14px"><div class="days" id="days"></div></div></div>
+<div class="grid" style="margin-top:14px">
+ <div class="card s6"><h3>Weekday schedule</h3><div class="sched" id="sched"></div></div>
+ <div class="card s6"><h3>By Saturday, the week counts as a win if</h3><ul class="wins" id="wins"></ul></div>
+</div>
+</section>
+
+<!-- MONEY -->
+<style>
+.kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi .big{font-size:38px}
+.kpi .ed{display:flex;gap:8px;align-items:center;margin-top:8px}
+.kpi input{width:120px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#081431;font-size:16px}
+#rev{width:100%;height:260px;display:block}
+.bills{width:100%;border-collapse:collapse}
+.bills td,.bills th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.bills th{color:var(--mute);font-weight:600;font-size:13px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+</style>
+<section class="view" id="v-money">
+<div class="kpis">
+ <div class="card kpi"><h3 id="h-rev">Revenue this month</h3><div class="big" id="k-rev"></div><div class="mute" id="k-rev-sub"></div><div class="track" style="margin-top:10px"><i id="k-rev-bar"></i></div>
+  <div class="ed"><label for="in-rev" class="mute" style="font-size:13px">Update</label><input id="in-rev" type="number" inputmode="decimal"></div></div>
+ <div class="card kpi"><h3>Revenue pace</h3><div class="big" id="k-pace"></div><div class="mute" id="k-pace-sub"></div></div>
+ <div class="card kpi"><h3 id="h-side">Inventory sell-down</h3><div class="big" id="k-cards"></div><div class="mute" id="m-side"></div><div class="track" style="margin-top:10px"><i id="k-cards-bar"></i></div>
+  <div class="ed"><label for="in-cards" class="mute" style="font-size:13px">Sold so far</label><input id="in-cards" type="number" inputmode="decimal"></div></div>
+ <div class="card kpi"><h3 id="h-pay">Loan payback</h3><div class="big" id="k-lou"></div><div class="mute" id="k-lou-sub"></div><div class="track" style="margin-top:10px"><i id="k-lou-bar"></i></div>
+  <div class="ed"><label for="in-lou" class="mute" style="font-size:13px">Paid so far</label><input id="in-lou" type="number" inputmode="decimal"></div></div>
+</div>
+<div class="grid" style="margin-top:14px">
+ <div class="card s8"><h2>Monthly income plan</h2><div class="legend" style="margin:6px 0 4px"><span><i style="background:var(--cyan)"></i>Stretch plan</span><span><i style="background:#8f7bff"></i>Realistic floor</span><span><i style="background:var(--coral)"></i>This month so far</span></div><svg id="rev" role="img" aria-label="Revenue plan chart"></svg>
+  <div class="mute" style="font-size:13px">Sample money plan.</div></div>
+ <div class="card s4"><h3>Bills and fixed dates</h3><table class="bills"><thead><tr><th>Date</th><th>What</th><th>In</th></tr></thead><tbody id="bills"></tbody></table></div>
+</div>
+</section>
+
+<!-- GROWTH -->
+<style>
+.sc{width:100%;border-collapse:collapse}
+.sc td,.sc th{padding:10px 8px;border-bottom:1px solid var(--line);font-size:14px;text-align:left}
+.sc th{color:var(--mute);font-size:13px;font-weight:600}
+.sc input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#081431;font-size:16px}
+.lst{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lst li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#0a1734;border:1px solid var(--line)}
+.lst li.done{opacity:.5}.lst li.done b{text-decoration:line-through}
+.lst .chk{width:24px;height:24px}
+.lst li.done .chk{background:var(--blue);border-color:var(--blue)}
+.apps{display:grid;gap:8px}
+.app{padding:10px 12px;border-radius:12px;background:#0a1734;border:1px solid var(--line)}
+.app b{display:block}
+</style>
+<section class="view" id="v-growth">
+<div class="grid">
+ <div class="card s12"><h2 id="g-title">Becoming a top-5 local name for workflow automation</h2><div class="mute">Sample growth plan. Type in where you are now; the bar shows the way to the 3-month target.</div>
+  <div class="scroll" style="margin-top:10px"><table class="sc"><thead id="score-head"></thead><tbody id="score"></tbody></table></div></div>
+ <div class="card s6"><h3 id="lst-title">Listings to fix (tap when done)</h3><div class="mute" id="lst-count" style="font-size:13px;margin-bottom:8px"></div><ul class="lst" id="listings"></ul></div>
+ <div class="card s6"><h3>Tools and apps</h3><div class="apps" id="apps"></div></div>
+</div>
+</section>
+
+<!-- NUMBERS -->
+<style>
+.nums{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.funnel{display:grid;gap:8px}
+.fs{display:grid;grid-template-columns:110px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:14px}
+.fs .track{height:18px}
+.calc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.calc input{width:100px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#081431;font-size:16px}
+</style>
+<section class="view" id="v-numbers">
+<div class="card"><h2 id="num-title">The week in numbers</h2><div class="mute">Adds up what you log on the Today screen, Sunday to Saturday.</div>
+ <div class="nums" id="nums" style="margin-top:14px"></div></div>
+<div class="grid" style="margin-top:14px">
+ <div class="card s6"><h2>Funnel calculator</h2><div class="mute" style="margin-bottom:10px">Sample rates: 15% of calls become conversations, 30% of those become proposals, 40% of proposals close.</div>
+  <div class="calc"><label for="f-calls">Calls</label><input id="f-calls" type="number" inputmode="numeric" value="200"><label for="f-val">Avg deal $</label><input id="f-val" type="number" inputmode="numeric" value="2500"></div>
+  <div class="funnel" id="funnel"></div></div>
+ <div class="card s6"><h2>What it takes</h2><div id="takes" class="mute" style="font-size:15px;line-height:1.7"></div></div>
+</div>
+</section>
+
+<!-- INBOX -->
+<style>
+.cap{display:flex;gap:8px}
+.cap input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#081431;font-size:16px}
+.cap button{padding:0 18px;border-radius:12px;border:0;background:var(--blue);font-weight:700;min-height:48px}
+.inb{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.inb li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#0a1734;border:1px solid var(--line)}
+.inb li span{flex:1}
+.inb li small{color:var(--mute)}
+.x{border:0;background:transparent;color:var(--mute);font-size:20px;width:40px;height:40px}
+</style>
+<section class="view" id="v-inbox">
+<div class="card"><h2>Inbox</h2><div class="mute">Jot anything down fast.</div>
+ <form class="cap" id="cap-form" style="margin-top:12px"><input id="cap-in" placeholder="Call back the bakery owner Tuesday" aria-label="New item"><button>Add</button></form>
+ <ul class="inb" id="inbox-list"></ul></div>
+</section>
+<p class="mute" style="font-size:12.5px;margin-top:20px" id="sync-note">Demo with sample data. Names, clients and numbers are made up.</p>
+</main>
+
+<div class="ed" id="ed" role="dialog" aria-modal="true" aria-label="Edit block"><div class="edb">
+ <h2 style="font-size:22px">Edit block</h2>
+ <label for="ed-t" class="mute" style="font-size:13px">What</label><input id="ed-t">
+ <label for="ed-c" class="mute" style="font-size:13px">Type</label><select id="ed-c"><option value="b-sales">Sales and money</option><option value="b-build">Building and client work</option><option value="b-vis">Visibility</option><option value="b-life">Life and family</option></select>
+ <div class="mute" id="ed-when" style="font-size:13px;margin-bottom:12px"></div>
+ <div class="row"><button class="del" id="ed-del">Delete</button><div style="display:flex;gap:8px"><button id="ed-x">Cancel</button><button class="pri" id="ed-ok">Save</button></div></div>
+</div></div>
+
+<!-- CALM OVERLAY -->
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:#030817f2;display:none;place-items:center;padding:20px}
+.ov.on{display:grid}
+.ovb{text-align:center;max-width:420px}
+.ring{width:220px;height:220px;border-radius:50%;margin:20px auto;display:grid;place-items:center;border:2px solid #2f5aa8;box-shadow:0 0 40px -10px var(--blue) inset,0 0 40px -10px var(--blue);animation:br 8s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(.88)}50%{transform:scale(1.04)}}
+.ring b{font-family:"Space Grotesk";font-size:52px}
+.ovb button{margin-top:16px;padding:12px 22px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-weight:700;min-height:44px}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Calm timer">
+ <div class="ovb"><h2 style="font-size:30px">"I need 10 minutes. I'll be right back."</h2>
+ <div class="ring"><b id="ov-t">10:00</b></div>
+ <p class="mute">Breathe in as the ring grows, out as it shrinks. Walk away, get water, come back when the timer ends.</p>
+ <button id="ov-done">I'm back</button></div>
+</div>
+
+<script>
+{
+/* ---------- plan snapshot (Dec 26, 2026) ---------- */
+const P={
+ week:[
+  {d:'2026-12-27',name:'Sun Dec 27',tag:'Family day',items:[
+   {id:'bill',t:'Pay the phone bill (5 min)',plan:'fin',why:'Due tomorrow; keeps autopay on track'},
+   {id:'prep',t:'Glance at Monday\'s top 3',plan:'mp',why:'Start the week knowing what matters'},
+   {id:'off',t:'No work during family time',plan:'mp',why:'Rest is part of the plan'}]},
+  {d:'2026-12-28',name:'Mon Dec 28',tag:'Proposal day',items:[
+   {id:'prop',t:'Send the Harbor Dental workflow proposal',plan:'ct',why:'Biggest open deal this month'},
+   {id:'leads',t:'Sales calls 11–1',plan:'mp',why:'150 calls a week makes about 2 proposals'},
+   {id:'site',t:'Publish one case study on the website',plan:'ct',why:'Proof that wins local searches'},
+   {id:'rev',t:'Ask 5 past clients for a review',plan:'ct',why:'Reviews move you up the local list'}]},
+  {d:'2026-12-29',name:'Tue Dec 29',tag:'',items:[
+   {id:'inv',t:'Invoice the Maple Street Bakery project',plan:'fin',why:'Cash in this month'},
+   {id:'leads',t:'Sales calls 11–1',plan:'mp',why:'Main source of new clients'},
+   {id:'fu',t:'Follow up 3 open proposals',plan:'mp',why:'Proposals close at about 40%'},
+   {id:'em',t:'Send 20 newsletter invites',plan:'ct',why:'Grows the list for the webinar'}]},
+  {d:'2026-12-30',name:'Wed Dec 30',tag:'',items:[
+   {id:'leads',t:'Sales calls 11–1',plan:'mp',why:'Main source of new clients'},
+   {id:'web',t:'Draft the webinar outline',plan:'ct',why:'Webinars bring warm leads'},
+   {id:'prof',t:'Refresh the LinkedIn profile',plan:'ct',why:'First thing prospects check'},
+   {id:'tax',t:'Set aside estimated tax',plan:'fin',why:'Due in a few weeks'}]},
+  {d:'2026-12-31',name:'Thu Dec 31',tag:'Half day',items:[
+   {id:'close',t:'Month check: revenue vs target',plan:'fin',why:'Know where the month stands'},
+   {id:'leads',t:'Sales calls, morning only',plan:'mp',why:'A lighter afternoon'},
+   {id:'goals',t:'Write 3 goals for the quarter',plan:'mp',why:'A clear target to work toward'}]},
+  {d:'2027-01-01',name:'Fri Jan 1',tag:'Off',items:[{id:'rest',t:'Rest and time with people',plan:'mp',why:'A real day off'}]},
+  {d:'2027-01-02',name:'Sat Jan 2',tag:'',items:[
+   {id:'review',t:'Weekly money review (30 min)',plan:'fin',why:'Catches a short month early'},
+   {id:'books',t:'Monthly bookkeeping',plan:'fin',why:'Actuals for the money plan'},
+   {id:'plan',t:'Plan next week',plan:'mp',why:'Start Monday with a plan'}]}
+ ],
+ standing:[
+  {id:'s-calls',t:'Sales calls 11:00–1:00, about 30',plan:'mp',why:'150 calls a week makes about 2 proposals'},
+  {id:'s-post',t:'One LinkedIn post',plan:'ct',why:'Stay visible to local owners'},
+  {id:'s-learn',t:'30 minutes of learning',plan:'mp',why:'One new skill a quarter'},
+  {id:'s-jrnl',t:'2-minute journal',plan:'mp',why:'Notice what worked today'}],
+ generic:[{id:'g-top',t:'Top item from your task list',plan:'mp',why:'This week\'s plan has ended'}],
+ wins:['Harbor Dental proposal sent','About 120 sales calls and 2 proposals out','One case study published','5 review requests sent','Estimated tax set aside','Quarter goals written'],
+ sched:[['8:30','Visibility','1 post, 3 comments, 1 review ask','b-vis'],['9:00','Team stand-up','Every project has a next step','b-build'],['9:30','Client work','Delivery and invoices first','b-build'],['11:00','Sales calls','About 30','b-sales'],['1:00','Lunch and a walk','Away from the desk','b-life'],['1:30','Follow-up and proposals','Emails, proposals, bids','b-sales'],['2:30','Workout and tomorrow\'s top 3','20 minutes','b-life'],['3:30','Family time','Phone away until 8:00','b-life'],['8:00 pm','Learning','30 minutes','b-sales']],
+ deadlines:[['Harbor Dental proposal','2026-12-28'],['Month check','2026-12-31'],['Webinar outline','2027-01-06'],['Loan payback','2027-01-15'],['Estimated tax','2027-01-15'],['2 new clients signed','2027-01-31']],
+ bills:[['2027-01-05','Software subscriptions renew'],['2027-01-15','Loan payback $1,200'],['2027-01-15','Estimated tax'],['2027-01-20','Car payment $350'],['2027-02-01','Rent']],
+ realistic:[9000,9400,9800,10500,11200,12000,12800,13500,14000,14600,15000],
+ planA:{0:9000,3:13000,6:18000,9:24000},
+ months:['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'],
+ decTarget:9000,
+ name:'Alex',custom:false,
+ counters:[['calls','Sales calls',30],['apps','LinkedIn comments',3],['upw','Proposals touched',3],['emails','Outreach emails',20]],
+ habits:[['calm','Stayed calm'],['jrnl','Journal written'],['box','Workout'],['gym','Walk outside'],['stream','Shop listing done'],['bed','Phone down by 10']],
+ money:{payName:'Loan payback',payTotal:2000,payDue:'2027-01-15',sideName:'Inventory sell-down',sideGoal:3000},
+ links:[['money','side','Shop sales build the cushion'],['money','biz','Client revenue is most of the income'],['health','fam','Energy for family evenings'],['career','biz','New skills become new services'],['health','career','Sleep and workouts keep focus sharp']],
+ score:[['g','Google reviews',12,20,35,50],['c','Directory reviews',2,6,10,15],['cs','Case studies published',1,4,8,12],['s','Target searches in Google top 5 (of 6)',1,2,4,6],['t','Talks or webinars',0,2,4,6],['p','Press or podcast spots',0,1,2,4]],
+ listings:['Google Business Profile','Website contact page','Clutch profile','LinkedIn company page','Facebook page','Yelp','Chamber of commerce directory','Bing Places','Apple Business Connect','Industry partner directory'],
+ apps:[['Proposal generator','Live; used on every deal'],['Meeting notes agent','Testing'],['Lead finder','Built; needs a cleaner lead list'],['Invoice reminder bot','Live'],['Content planner','Planned for next month']],
+ focus:[
+  {k:'biz',subs:['Sales calls','Case studies','Reviews','Webinar'],l:'Business',s:'Growth',x:400,y:95,goals:['Top-5 local name for workflow automation','2 new clients a month','4 case studies published'],link:['Growth plan (sample)','#focus']},
+  {k:'money',subs:['Cushion','Loan','Taxes','Budget'],l:'Money',s:'Finances',x:640,y:190,goals:['$12K a month, then $15K','3-month cushion','Loan paid off next month'],link:['Money plan (sample)','#money']},
+  {k:'career',subs:['Certification','Daily learning','Speaking'],l:'Skills',s:'Learning',x:640,y:390,goals:['One certification this quarter','30 minutes of learning a day','Speak at one local event'],link:['Life plan (sample)','#focus']},
+  {k:'fam',subs:['Outings','Family Sunday','Phone away'],l:'Family',s:'Present',x:400,y:470,goals:['Phone away after 3:30','One new outing a month','Sunday is family day'],link:['Life plan (sample)','#focus']},
+  {k:'health',subs:['Gym schedule','Healthy eating','Sleep','Water'],l:'Health',s:'Energy',x:160,y:390,goals:['Workout 4 days a week','7 hours of sleep','8 glasses of water a day'],link:['Life plan (sample)','#focus']},
+  {k:'side',subs:['Listings','Online shop','Inventory'],l:'Side project',s:'Shop',x:160,y:190,goals:['Clear old inventory','Launch the online shop','One listing a day'],link:['Life plan (sample)','#focus']}
+ ]
+};
+let PN={mp:['Life Plan','cmp'],ct:['Growth Plan','cct'],fin:['Money Plan','cfin']};
+
+/* ---------- helpers ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const now=new Date();const TODAY=iso(now);
+const daysTo=s=>Math.round((parse(s)-parse(TODAY))/864e5);
+const weekStart=(()=>{const d=parse(TODAY);d.setDate(d.getDate()-d.getDay());return d})();
+const weekDates=[...Array(7)].map((_,i)=>{const d=new Date(weekStart);d.setDate(d.getDate()+i);return iso(d)});
+
+/* ---------- keep the sample week current ---------- */
+{const off=Math.round((weekStart-parse(P.week[0].d))/864e5),sh=x=>{const q=parse(x);q.setDate(q.getDate()+off);return iso(q)};
+ P.week.forEach(w=>{w.d=sh(w.d);w.name=parse(w.d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',','')});
+ P.deadlines.forEach(x=>x[1]=sh(x[1]));P.bills.forEach(x=>x[0]=sh(x[0]));P.money.payDue=sh(P.money.payDue);
+ P.months=P.months.map((_,i)=>new Date(now.getFullYear(),now.getMonth()+i,1).toLocaleDateString('en-US',{month:'short'}))}
+
+/* ---------- state + storage (db when available, else this browser) ---------- */
+const S={days:{},app:{rev:6450,cards:900,lou:800,score:{},lst:{}},inbox:[]};
+const LS='cc2027-demo';
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){Object.assign(S.app,s.app||{});S.days=s.days||{};S.inbox=s.inbox||[]}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+const persist=()=>saveLocal();
+const day=d=>S.days[d]||(S.days[d]={ticks:{},water:0,sleep:0,hab:{}});
+const saveDay=d=>persist('days/'+d,day(d));
+const saveApp=()=>persist('app/state',S.app);
+
+/* ---------- router ---------- */
+const views=['today','focus','week','money','growth','numbers','inbox'];
+const route=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'today';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='money')drawRev();if(v==='focus')drawMap()};
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+/* ---------- header + family mode ---------- */
+$('today-label').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+{const dow=now.getDay(),m=now.getHours()*60+now.getMinutes();if(dow<=4&&m>=930&&m<1200)$('family').classList.add('on')}
+
+/* ---------- today ---------- */
+const todaysPlan=()=>{const w=P.week.find(x=>x.d===TODAY);const dow=now.getDay();const work=dow>=1&&dow<=5&&!(w&&/off/i.test(w.tag||''));
+ const pre=TODAY<P.week[0].d;let items=w?w.items.slice():pre?[{id:'g-pre1',t:'Light day: one shop listing',plan:'fin',why:'Side income, a little every day'},{id:'g-pre2',t:'Look over tomorrow\'s top 3',plan:'mp',why:'Start the week ready'}]:P.generic.slice();
+ if(work)items=items.concat(P.standing.filter(s=>!items.some(i=>i.id==='leads'&&s.id==='s-calls')));
+ else items=items.concat(P.custom?P.standing:P.standing.filter(s=>s.id==='s-jrnl'));
+ return{w,items}};
+const renderToday=()=>{const{w,items}=todaysPlan();const D=day(TODAY);
+ $('day-title').textContent=w?w.name:'Today';
+ $('day-sub').textContent=w?(w.tag||'From this week\'s plan'):TODAY<P.week[0].d?'Light day. The week plan starts tomorrow':'A fresh day';
+ $('task-list').innerHTML=items.map(i=>{const p=PN[i.plan];const done=!!D.ticks[i.id];return`<li class="task${done?' done':''}"><button class="chk" data-tk="${i.id}" aria-label="Done: ${esc(i.t)}" aria-pressed="${done}"></button><div><div class="t">${esc(i.t)}</div><div class="meta"><span class="pill ${p[1]}">${p[0]}</span></div><div class="why">${esc(i.why)}</div></div></li>`}).join('');
+ const n=items.filter(i=>D.ticks[i.id]).length,pct=items.length?Math.round(n/items.length*100):0;
+ $('day-pct').textContent=pct+'%';$('day-bar').style.width=pct+'%';
+ $('countdowns').innerHTML=P.deadlines.map(([l,d])=>{const k=daysTo(d);if(k<-1)return'';return`<div class="${k<=3?'soon':''}"><b>${k<0?'Passed':k===0?'Today':k+' day'+(k===1?'':'s')}</b><span class="mute" style="font-size:13px">${esc(l)}</span></div>`}).join('');
+ const C=P.counters;
+ $('counters').innerHTML=C.map(([k,l,g])=>`<div class="ctr"><label>${esc(l)}</label><div class="row"><button class="step" data-ct="${k}" data-v="-1" aria-label="Fewer ${esc(l)}">−</button><div class="n">${D[k]||0}<small> / ${g}</small></div><button class="step" data-ct="${k}" data-v="1" aria-label="More ${esc(l)}">+</button></div></div>`).join('');
+ $('water').innerHTML=[...Array(8)].map((_,i)=>`<button class="${i<D.water?'f':''}" data-w="${i+1}" aria-label="${i+1} glasses"></button>`).join('');
+ $('sleep-n').innerHTML=(D.sleep||0)+'<small> hrs</small>';
+ $('sleep-bars').innerHTML=weekDates.map(d=>{const v=(S.days[d]||{}).sleep||0;return`<i class="${d===TODAY?'now':''}" style="height:${Math.min(100,v/9*100)}%" title="${d}: ${v} hrs"></i>`}).join('');
+ const H=P.habits;
+ $('habits').innerHTML=H.map(([k,l])=>`<button class="tg${D.hab[k]?' on':''}" data-hb="${k}" aria-pressed="${!!D.hab[k]}"><span></span>${esc(l)}</button>`).join('');
+ const streak=f=>{let c=0;const d=parse(TODAY);if(!f(S.days[TODAY]||{}))d.setDate(d.getDate()-1);for(let i=0;i<400;i++){const x=S.days[iso(d)];if(x&&f(x)){c++;d.setDate(d.getDate()-1)}else break}return c};
+ $('streaks').innerHTML=[[streak(x=>x.hab&&x.hab[H[0][0]]),H[0][1]+' days'],[streak(x=>x.hab&&x.hab[(H[1]||H[0])[0]]),(H[1]||H[0])[1]+' days'],[streak(x=>(x[C[0][0]]||0)>=C[0][2]),'Days at '+C[0][2]+' '+C[0][1].toLowerCase()]].map(([n,l])=>`<div class="stk"><div class="big">${n}</div><div>${esc(l)}</div></div>`).join('');
+};
+$('v-today').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=day(TODAY);
+ if(b.dataset.tk){D.ticks[b.dataset.tk]=!D.ticks[b.dataset.tk]}
+ else if(b.dataset.ct){D[b.dataset.ct]=Math.max(0,(D[b.dataset.ct]||0)+Number(b.dataset.v))}
+ else if(b.dataset.w){const w=Number(b.dataset.w);D.water=D.water===w?w-1:w}
+ else if(b.dataset.sl){D.sleep=Math.max(0,Math.min(14,(D.sleep||0)+Number(b.dataset.sl)))}
+ else if(b.dataset.hb){D.hab[b.dataset.hb]=!D.hab[b.dataset.hb]}
+ else return;saveDay(TODAY);renderToday();renderNumbers()});
+
+/* ---------- focus map ---------- */
+let focusOn='biz';
+const drawMap=()=>{const svg=$('map'),F=P.focus,n=F.length,cx=400,cy=325,RB=185,RS=98;svg.setAttribute('viewBox','0 0 800 650');
+ const pos={};F.forEach((f,i)=>{const a=(-90+i*360/n)*Math.PI/180;pos[f.k]={x:cx+RB*Math.cos(a),y:cy+RB*Math.sin(a),a}});
+ const lines=t=>{const w=String(t).split(' ');if(w.length<2||t.length<10)return[t];const h=Math.ceil(w.length/2);return[w.slice(0,h).join(' '),w.slice(h).join(' ')]};
+ const txt=(x,y,t,sz,fill,wt)=>{const L=lines(t);return L.map((l,i)=>`<text x="${x}" y="${y+(i-(L.length-1)/2)*sz*1.15+sz*.35}" text-anchor="middle" fill="${fill}" font-family="Manrope" font-weight="${wt}" font-size="${sz}">${esc(l)}</text>`).join('')};
+ const on=new Set([focusOn,...(P.links||[]).filter(l=>l[0]===focusOn||l[1]===focusOn).flatMap(l=>[l[0],l[1]])]);
+ let h=`<defs><radialGradient id="cg"><stop offset="0" stop-color="#5ec8ff"/><stop offset="1" stop-color="#1b3f8f"/></radialGradient></defs>`;
+ F.forEach(f=>{h+=`<line x1="${cx}" y1="${cy}" x2="${pos[f.k].x}" y2="${pos[f.k].y}" stroke="#2f5aa8" stroke-width="2" stroke-dasharray="4 6"/>`});
+ (P.links||[]).forEach(([a,b])=>{const A=pos[a],B=pos[b];if(!A||!B)return;const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,qx=mx+(mx-cx)*.55,qy=my+(my-cy)*.55;const hot=a===focusOn||b===focusOn;
+  h+=`<path d="M${A.x} ${A.y} Q${qx} ${qy} ${B.x} ${B.y}" fill="none" stroke="${hot?'#ff6b5e':'#ff6b5e'}" stroke-opacity="${hot?.95:.35}" stroke-width="${hot?3:1.6}"/>`});
+ F.forEach(f=>{const p=pos[f.k],S=f.subs||[],m=S.length;S.forEach((s,j)=>{const a=p.a+(j-(m-1)/2)*0.62;const x=Math.max(40,Math.min(760,p.x+RS*Math.cos(a))),y=Math.max(32,Math.min(618,p.y+RS*Math.sin(a)));
+  h+=`<line x1="${p.x}" y1="${p.y}" x2="${x}" y2="${y}" stroke="#2f5aa8" stroke-opacity=".7"/><circle cx="${x}" cy="${y}" r="29" fill="#0b1a3d" stroke="#3d8bff" stroke-opacity="${f.k===focusOn?.9:.4}"/>`+txt(x,y,s,10.5,'#c9d8f5',600)})});
+ h+=`<circle cx="${cx}" cy="${cy}" r="70" fill="url(#cg)" opacity=".95"/><circle cx="${cx}" cy="${cy}" r="84" fill="none" stroke="#5ec8ff" stroke-opacity=".35"/><text x="${cx}" y="${cy-2}" text-anchor="middle" fill="#fff" font-family="Space Grotesk" font-weight="700" font-size="20">${esc(P.name)}'s 2027</text><text x="${cx}" y="${cy+22}" text-anchor="middle" fill="#dbe8ff" font-family="Manrope" font-size="14">Focus</text>`;
+ F.forEach(f=>{const p=pos[f.k],sel=f.k===focusOn,lit=on.has(f.k);h+=`<g class="node${sel?' on':''}" data-fk="${f.k}" tabindex="0" role="button" aria-label="${esc(f.l)}"><circle cx="${p.x}" cy="${p.y}" r="50" fill="${sel?'#1d4aa6':lit?'#16336f':'#0f2350'}" stroke="${lit&&!sel?'#ff6b5e':'#5ec8ff'}" stroke-opacity="${sel||lit?1:.45}" stroke-width="2"/>`+txt(p.x,p.y-6,f.l,15,'#fff',700)+`<text x="${p.x}" y="${p.y+20}" text-anchor="middle" fill="#9fb6e3" font-family="Manrope" font-size="12">${esc(f.s)}</text></g>`});
+ svg.innerHTML=h;const f=F.find(x=>x.k===focusOn)||F[0];
+ const con=(P.links||[]).filter(l=>l[0]===f.k||l[1]===f.k).map(l=>{const o=F.find(x=>x.k===(l[0]===f.k?l[1]:l[0]));return o?`<li><b>${esc(o.l)}:</b> ${esc(l[2]||'')}</li>`:''}).join('');
+ $('focus-detail').innerHTML=`<span class="pill">${esc(f.s)}</span><h2 style="margin-top:8px">${esc(f.l)}</h2><h3 style="margin-top:14px">Goals</h3><ul class="goals">${f.goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>${(f.subs||[]).length?`<h3 style="margin-top:14px">Parts of it</h3><div class="meta">${f.subs.map(s=>`<span class="pill">${esc(s)}</span>`).join('')}</div>`:''}${con?`<h3 style="margin-top:14px">Connects to</h3><ul class="goals">${con}</ul>`:''}<p style="margin-top:14px">Plan: <a href="${esc(f.link[1])}">${esc(f.link[0])}</a></p>`};
+$('map').addEventListener('click',e=>{const g=e.target.closest('[data-fk]');if(g){focusOn=g.dataset.fk;drawMap()}});
+$('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-fk]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();focusOn=g.dataset.fk;drawMap()}});
+
+/* ---------- week ---------- */
+const renderWeek=()=>{const w=P.week;$('week-title').textContent='This week: '+w[0].name+' to '+w[w.length-1].name;
+ $('days').innerHTML=w.map(x=>`<div class="day${x.d===TODAY?' today':''}"><h3>${esc(x.name)}</h3><div class="tag">${esc(x.tag||'Workday')}</div><ol>${x.items.map(i=>`<li>${esc(i.t)}</li>`).join('')}</ol></div>`).join('');
+ $('sched').innerHTML=P.sched.map(([t,a,b,c])=>`<div class="tm">${t}</div><div class="blk ${c}">${esc(a)}<small>${esc(b)}</small></div>`).join('');
+ $('wins').innerHTML=P.wins.map(x=>`<li>${esc(x)}</li>`).join('');renderCal()};
+
+/* ---------- drag-and-drop week calendar ---------- */
+const CH=44,C0=7*60,C1=22*60,snap=v=>Math.round(v/15)*15;
+const tmin=t=>{const m=String(t).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);if(!m)return null;let h=+m[1],mi=+(m[2]||0);const ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;else if(!ap&&h<7)h+=12;return h*60+mi};
+const hm=m=>{let h=Math.floor(m/60),mi=m%60;const ap=h>=12?'pm':'am';h=h%12||12;return h+(mi?':'+String(mi).padStart(2,'0'):'')+' '+ap};
+const calKey=()=>P.week[0].d;
+const seedCal=()=>{const bl=P.sched.map(r=>[tmin(r[0]),r[1],r[3]]).filter(x=>x[0]!=null&&x[0]>=C0&&x[0]<C1).sort((a,b)=>a[0]-b[0]);const ev=[];
+ P.week.forEach((w,di)=>{const dw=parse(w.d).getDay();if(dw<1||dw>5||/off/i.test(w.tag||''))return;bl.forEach((b,i)=>{const nx=bl[i+1]?bl[i+1][0]:b[0]+60;ev.push({id:'e'+di+'_'+i,day:di,start:b[0],dur:Math.max(15,Math.min(nx-b[0],C1-b[0])),title:b[1],cls:b[2]||'b-build'})})});return ev};
+const calEvents=()=>{S.app.cal=S.app.cal||{};const k=calKey();if(!Array.isArray(S.app.cal[k]))S.app.cal[k]=seedCal();return S.app.cal[k]};
+const evStyle=e=>`top:${(e.start-C0)/60*CH}px;height:${Math.max(18,e.dur/60*CH-2)}px;left:calc(54px + (100% - 54px) * ${e.day} / 7 + 2px);width:calc((100% - 54px) / 7 - 4px)`;
+const renderCal=()=>{const E=calEvents();let h=`<div class="calh"><div></div>${P.week.map(w=>`<div class="${w.d===TODAY?'tdy':''}">${esc(w.name)}</div>`).join('')}</div><div class="calb" id="calb" style="height:${(C1-C0)/60*CH}px">`;
+ for(let m=C0;m<=C1;m+=60)h+=`<div class="hr" style="top:${(m-C0)/60*CH}px"></div><div class="hl" style="top:${(m-C0)/60*CH}px">${m<C1?hm(m).replace(':00',''):''}</div>`;
+ for(let d=0;d<7;d++)h+=`<div class="col" style="left:calc(54px + (100% - 54px) * ${d} / 7)"></div>`;
+ h+=E.map(e=>`<div class="ev ${esc(e.cls||'b-build')}" data-id="${esc(e.id)}" style="${evStyle(e)}"><b>${esc(e.title)}</b><small>${hm(e.start)}–${hm(e.start+e.dur)}</small><i class="rz"></i></div>`).join('')+'</div>';
+ $('cal').innerHTML=h};
+let drag=null,justDragged=false,edId=null;
+const lift=()=>{if(!drag)return;drag.armed=true;drag.el.classList.add('drag');try{drag.el.setPointerCapture(drag.pid)}catch(e){}if(navigator.vibrate)navigator.vibrate(15)};
+$('cal').addEventListener('pointerdown',e=>{if(drag||(e.button||0)>0)return;const el=e.target.closest('.ev');if(!el)return;const ev=calEvents().find(x=>x.id===el.dataset.id);if(!ev)return;
+ const rz=!!e.target.closest('.rz'),touch=e.pointerType==='touch';if(!touch)e.preventDefault();
+ drag={el,ev,pid:e.pointerId,x:e.clientX,y:e.clientY,o:{...ev},mode:rz?'rz':'mv',moved:false,armed:!touch,colW:($('calb').clientWidth-54)/7};
+ if(drag.armed)el.setPointerCapture(e.pointerId);else drag.hold=setTimeout(lift,300)});
+$('cal').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.armed){if(Math.hypot(dx,dy)>8){clearTimeout(drag.hold);drag=null}return}
+ if(!drag.moved&&Math.hypot(dx,dy)<5)return;drag.moved=true;drag.el.classList.add('drag');const ev=drag.ev,o=drag.o;
+ if(drag.mode==='mv'){ev.day=Math.max(0,Math.min(6,o.day+Math.round(dx/drag.colW)));ev.start=Math.max(C0,Math.min(C1-ev.dur,snap(o.start+dy/CH*60)))}
+ else ev.dur=Math.max(15,Math.min(C1-ev.start,snap(o.dur+dy/CH*60)));
+ drag.el.setAttribute('style',evStyle(ev));drag.el.querySelector('small').textContent=hm(ev.start)+'–'+hm(ev.start+ev.dur)});
+$('cal').addEventListener('touchmove',e=>{if(drag&&drag.armed&&e.cancelable)e.preventDefault()},{passive:false});
+$('cal').addEventListener('contextmenu',e=>{if(e.target.closest('.ev'))e.preventDefault()});
+const endDrag=(e,cancel)=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;clearTimeout(d.hold);d.el.classList.remove('drag');if(d.moved){justDragged=true;setTimeout(()=>justDragged=false,50);saveApp()}else if(!cancel)openEd(d.ev.id)};
+$('cal').addEventListener('pointerup',e=>endDrag(e,false));$('cal').addEventListener('pointercancel',e=>endDrag(e,true));
+$('cal').addEventListener('click',e=>{if(justDragged||e.target.closest('.ev'))return;const body=e.target.closest('#calb');if(!body)return;const r=body.getBoundingClientRect(),x=e.clientX-r.left-54;if(x<0)return;
+ const day=Math.max(0,Math.min(6,Math.floor(x/((r.width-54)/7)))),start=Math.max(C0,Math.min(C1-60,Math.floor(((e.clientY-r.top)/CH*60+C0)/30)*30));
+ const ev={id:'n'+Date.now(),day,start,dur:60,title:'New block',cls:'b-build'};calEvents().push(ev);saveApp();renderCal();openEd(ev.id,true)});
+const openEd=(id,isNew)=>{const ev=calEvents().find(x=>x.id===id);if(!ev)return;edId=id;$('ed-t').value=isNew?'':ev.title;$('ed-t').placeholder=ev.title;$('ed-c').value=ev.cls||'b-build';$('ed-when').textContent=P.week[ev.day].name+', '+hm(ev.start)+' to '+hm(ev.start+ev.dur);$('ed').classList.add('on');$('ed-t').focus()};
+const closeEd=()=>{$('ed').classList.remove('on');edId=null};
+$('ed-ok').addEventListener('click',()=>{const ev=calEvents().find(x=>x.id===edId);if(ev){ev.title=$('ed-t').value.trim()||ev.title;ev.cls=$('ed-c').value;saveApp();renderCal()}closeEd()});
+$('ed-t').addEventListener('keydown',e=>{if(e.key==='Enter')$('ed-ok').click()});
+$('ed-del').addEventListener('click',()=>{const k=calKey();S.app.cal[k]=calEvents().filter(x=>x.id!==edId);saveApp();renderCal();closeEd()});
+$('ed-x').addEventListener('click',closeEd);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ed').classList.contains('on'))closeEd()});
+$('cal-reset').addEventListener('click',()=>{S.app.cal=S.app.cal||{};S.app.cal[calKey()]=seedCal();saveApp();renderCal()});
+
+/* ---------- money ---------- */
+const renderMoney=()=>{const A=S.app;$('h-rev').textContent=now.toLocaleDateString('en-US',{month:'long'})+' revenue';$('h-pay').textContent=P.money.payName+', due '+parse(P.money.payDue).toLocaleDateString('en-US',{month:'short',day:'numeric'});$('h-side').textContent=P.money.sideName;$('m-side').textContent='of '+money(P.money.sideGoal)+' goal';const r=Number(A.rev)||0;
+ $('k-rev').textContent=money(r);const pct=Math.min(100,r/P.decTarget*100);$('k-rev-bar').style.width=pct+'%';
+ $('k-rev-sub').textContent='of '+money(P.decTarget)+' target ('+Math.round(pct)+'%)';
+ const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),left=Math.max(1,dim-now.getDate()+1);
+ const isDec=true;const need=Math.max(0,P.decTarget-r);
+ $('k-pace').textContent=isDec?money(need/left)+'/day':'New month';
+ $('k-pace-sub').textContent=isDec?(need>0?money(need)+' to go with '+left+' days left; on pace would be '+money(P.decTarget*now.getDate()/dim):'Monthly target hit'):'Set a new monthly target';
+ const c=Number(A.cards)||0;$('k-cards').textContent=money(c);$('k-cards-bar').style.width=Math.min(100,c/P.money.sideGoal*100)+'%';
+ const l=Number(A.lou)||0;$('k-lou').textContent=money(Math.max(0,P.money.payTotal-l))+' left';$('k-lou-bar').style.width=Math.min(100,l/P.money.payTotal*100)+'%';$('k-lou-sub').textContent=money(l)+' of '+money(P.money.payTotal)+' paid; '+Math.max(0,daysTo(P.money.payDue))+' days left';
+ ['rev','cards','lou'].forEach(k=>{const e=$('in-'+k);if(document.activeElement!==e)e.value=A[k]});
+ $('bills').innerHTML=P.bills.map(([d,w])=>{const k=daysTo(d);return k<-2?'':`<tr><td>${parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</td><td>${esc(w)}</td><td style="color:${k<=5?'var(--coral)':'inherit'};font-weight:700">${k<0?'past':k+'d'}</td></tr>`}).join('');
+ drawRev()};
+['rev','cards','lou'].forEach(k=>$('in-'+k).addEventListener('input',e=>{S.app[k]=Number(e.target.value)||0;saveApp();renderMoney()}));
+const drawRev=()=>{const svg=$('rev');const W=svg.clientWidth||600,H=260,pl=48,pr=12,pt=14,pb=28;if(!W)return;
+ const max=Math.max(10000,Math.ceil(Math.max(...P.realistic,...Object.values(P.planA),Number(S.app.rev)||0)*1.15/5000)*5000),X=i=>pl+i*(W-pl-pr)/(P.months.length-1),Y=v=>pt+(1-v/max)*(H-pt-pb);
+ let h='';[0,.25,.5,.75,1].map(f=>Math.round(max*f/1000)*1000).forEach(v=>{h+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1f3566"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" fill="#8fa3cc" font-size="12">${v/1000}K</text>`});
+ P.months.forEach((m,i)=>{if(i%2===0||W>520)h+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" fill="#8fa3cc" font-size="12">${m}</text>`});
+ h+=`<polyline fill="none" stroke="#8f7bff" stroke-width="2.5" points="${P.realistic.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+ const a=Object.entries(P.planA);h+=`<polyline fill="none" stroke="#5ec8ff" stroke-width="2.5" points="${a.map(([i,v])=>X(+i)+','+Y(v)).join(' ')}"/>`+a.map(([i,v])=>`<circle cx="${X(+i)}" cy="${Y(v)}" r="4" fill="#5ec8ff"/>`).join('');
+ {const la=a[a.length-1],lr=P.realistic.length-1;h+=`<text x="${X(+la[0])-6}" y="${Y(la[1])-8}" text-anchor="end" fill="#5ec8ff" font-size="12">${'$'+(la[1]/1000).toFixed(1)}K ${P.months[+la[0]]}</text><text x="${X(lr)}" y="${Y(P.realistic[lr])+18}" text-anchor="end" fill="#b3a6ff" font-size="12">${'$'+(P.realistic[lr]/1000).toFixed(1)}K ${P.months[lr]}</text>`}
+ h+=`<circle cx="${X(0)}" cy="${Y(Number(S.app.rev)||0)}" r="6" fill="#ff6b5e"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h};
+const ro=new ResizeObserver(()=>{if($('v-money').classList.contains('on'))drawRev()});ro.observe($('rev'));
+
+/* ---------- growth ---------- */
+const renderGrowth=()=>{const sc=S.app.score;$('g-title').textContent=P.custom?'Growth scorecard':'Becoming a top-5 local name for workflow automation';$('lst-title').textContent=P.custom?'One-time to-dos (tap when done)':'Listings to fix (tap when done)';
+ $('score-head').innerHTML=P.custom?'<tr><th>Measure</th><th>Now</th><th>Progress</th><th>Target</th></tr>':'<tr><th>Measure</th><th>Now</th><th>Progress</th><th>3 months</th><th>6 months</th><th>10 months</th></tr>';
+ $('score').innerHTML=P.score.map(([k,l,base,m,j,o])=>{const v=sc[k]??base;const p=Math.min(100,v/(m||1)*100);return`<tr><td>${esc(l)}</td><td><input type="number" inputmode="numeric" data-sc="${k}" value="${v}" aria-label="${esc(l)} now"></td><td style="min-width:120px"><div class="track"><i style="width:${p}%"></i></div></td><td>${m}</td>${P.custom?'':`<td>${j}</td><td>${o}</td>`}</tr>`}).join('');
+ const L=S.app.lst;const done=P.listings.filter((_,i)=>L[i]).length;$('lst-count').textContent=done+' of '+P.listings.length+' done.';
+ $('listings').innerHTML=P.listings.map((x,i)=>`<li class="${L[i]?'done':''}"><button class="chk" data-ls="${i}" aria-label="Fixed: ${esc(x)}" aria-pressed="${!!L[i]}"></button><b style="font-weight:600">${esc(x)}</b></li>`).join('');
+ $('apps').innerHTML=P.apps.map(([a,b])=>`<div class="app"><b>${esc(a)}</b><span class="mute" style="font-size:14px">${esc(b)}</span></div>`).join('')};
+$('score').addEventListener('input',e=>{const k=e.target.dataset.sc;if(!k)return;S.app.score[k]=Number(e.target.value)||0;saveApp();const tr=e.target.closest('tr');const row=P.score.find(r=>r[0]===k);tr.querySelector('.track i').style.width=Math.min(100,S.app.score[k]/row[3]*100)+'%'});
+$('listings').addEventListener('click',e=>{const b=e.target.closest('[data-ls]');if(!b)return;const i=b.dataset.ls;S.app.lst[i]=!S.app.lst[i];saveApp();renderGrowth()});
+
+/* ---------- numbers ---------- */
+const renderNumbers=()=>{const sum=k=>weekDates.reduce((a,d)=>a+((S.days[d]||{})[k]||0),0);
+ const cnt=k=>weekDates.filter(d=>((S.days[d]||{}).hab||{})[k]).length;
+ const logged=weekDates.filter(d=>S.days[d]&&S.days[d].sleep);const sl=logged.length?(logged.reduce((a,d)=>a+S.days[d].sleep,0)/logged.length).toFixed(1):'0';
+ const wd=weekDates.filter(d=>S.days[d]&&S.days[d].water);const wa=wd.length?(wd.reduce((a,d)=>a+S.days[d].water,0)/wd.length).toFixed(1):'0';
+ $('num-title').textContent='The week in numbers: '+parse(weekDates[0]).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' to '+parse(weekDates[6]).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ const N=[...P.counters.map(([k,l,g])=>[l,sum(k),g*5]),...P.habits.slice(0,2).map(([k,l])=>[l+' (days)',cnt(k),7]),['Avg sleep (hrs)',sl,8],['Avg water (glasses)',wa,8]];
+ $('nums').innerHTML=N.map(([l,v,g])=>`<div class="ctr"><label>${esc(l)}</label><div class="n" style="margin-top:6px">${v}<small> / ${g}</small></div><div class="track${Number(v)/g<.5?' warn':''}" style="margin-top:8px"><i style="width:${Math.min(100,Number(v)/g*100)}%"></i></div></div>`).join('');
+ if(document.activeElement!==$('f-calls')&&!$('f-calls').dataset.touched)$('f-calls').value=Math.max(sum('calls'),0)||200;
+ calc()};
+const calc=()=>{const c=Number($('f-calls').value)||0,v=Number($('f-val').value)||0;const conv=c*.15,prop=conv*.3,cl=prop*.4;
+ const R=[['Calls',c],['Conversations',conv],['Proposals',prop],['Clients',cl]];
+ $('funnel').innerHTML=R.map(([l,n])=>`<div class="fs"><span>${l}</span><div class="track"><i style="width:${c?Math.max(2,n/c*100):0}%"></i></div><b>${n<10?n.toFixed(1):Math.round(n)}</b></div>`).join('')+`<p style="margin:8px 0 0">Expected revenue: <b>${money(cl*v)}</b></p>`;
+ const need=Math.max(0,P.decTarget-(Number(S.app.rev)||0));const clientsNeeded=v?need/v:0;const callsNeeded=clientsNeeded/(.15*.3*.4);
+ $('takes').innerHTML=`To close this month's ${money(need)} gap at ${money(v)} a deal you need about <b style="color:var(--ink)">${clientsNeeded.toFixed(1)} clients</b>, which at these rates takes about <b style="color:var(--ink)">${Math.round(callsNeeded)} calls</b>. A deal in the pipeline already, or a bigger deal, cuts that fast.<br><br>The sample plan needs 2 new clients a month. 150 calls a week covers it.`};
+['f-calls','f-val'].forEach(i=>$(i).addEventListener('input',e=>{e.target.dataset.touched=1;calc()}));
+
+/* ---------- inbox ---------- */
+const renderInbox=()=>{$('inbox-list').innerHTML=S.inbox.length?S.inbox.slice().sort((a,b)=>b.at-a.at).map(x=>`<li><span>${esc(x.t)}</span><small>${new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small><button class="x" data-del="${esc(x.id)}" aria-label="Remove">×</button></li>`).join(''):'<li class="mute">Nothing here yet.</li>'};
+$('cap-form').addEventListener('submit',e=>{e.preventDefault();const t=$('cap-in').value.trim();if(!t)return;const it={id:'i'+Date.now(),t,at:Date.now()};S.inbox.push(it);$('cap-in').value='';saveLocal();renderInbox()});
+$('inbox-list').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;S.inbox=S.inbox.filter(x=>x.id!==id);saveLocal();renderInbox()});
+
+/* ---------- calm overlay ---------- */
+let ovT=null,ovEnd=0;
+const tick=()=>{const s=Math.max(0,Math.round((ovEnd-Date.now())/1000));$('ov-t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s){clearInterval(ovT);$('ov-t').textContent='Done'}};
+$('calm-btn').addEventListener('click',()=>{ovEnd=Date.now()+600000;$('ov').classList.add('on');tick();clearInterval(ovT);ovT=setInterval(tick,1000);$('ov-done').focus()});
+$('ov-done').addEventListener('click',()=>{clearInterval(ovT);$('ov').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))$('ov-done').click()});
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==TODAY&&!document.querySelector('.wz.on,#ed.on'))location.reload()});
+
+/* ---------- boot ---------- */
+const renderAll=()=>{renderToday();renderWeek();renderMoney();renderGrowth();renderNumbers();renderInbox()};
+renderAll();route();
+
+}
+</script>
+</body>
+</html>

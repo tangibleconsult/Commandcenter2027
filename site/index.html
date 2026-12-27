@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 Command Center: your whole year on one screen</title>
+<meta name="description" content="A dashboard for your goals, week, money and habits. Answer a short setup and it's yours. Try the live demo first.">
+<meta property="og:title" content="2027 Command Center">
+<meta property="og:description" content="Your goals, week, money and habits on one screen. Try the live demo.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060d1f;--card:#0f1d3d;--line:#1f3566;--ink:#e8efff;--mute:#a9bbe0;--blue:#2563d9;--cyan:#5ec8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Manrope,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--cyan)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.w{max-width:1120px;margin:auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px}
+.top b{font-family:"Space Grotesk";font-size:18px}
+.top a{text-decoration:none;font-weight:700;padding:10px 0}
+.hero{padding-block:44px 0;display:grid;gap:18px;justify-items:start}
+h1{font-size:clamp(38px,7vw,72px);max-width:13ch}
+.lead{font-size:clamp(18px,2.2vw,21px);color:var(--mute);max-width:54ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:999px;font-weight:700;text-decoration:none;background:var(--blue);color:#fff}
+.btn:hover{background:#2f70ee}
+.btn.alt{background:transparent;border:1px solid #3b5ea8;color:var(--ink)}
+.btn.off{background:#24365f;color:#c5d2ef;pointer-events:none}
+.shot{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line)}
+.hero .shot{margin-top:22px}
+section{padding-block:72px 0}
+h2{font-size:clamp(28px,4.4vw,42px);max-width:22ch}
+.row{display:grid;gap:26px;align-items:center;margin-top:40px}
+.row h3{font-size:24px;margin-bottom:8px}.row p{color:var(--mute);max-width:46ch}
+@media(min-width:820px){.row{grid-template-columns:5fr 7fr;gap:48px}.row.flip{grid-template-columns:7fr 5fr}.row.flip>div{order:2}}
+ol{margin:26px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:22px}
+ol li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px}
+ol li::before{content:counter(s);font:700 28px "Space Grotesk";color:var(--cyan)}
+ol b{display:block;font-size:19px}ol span{color:var(--mute)}
+@media(min-width:820px){ol{grid-template-columns:repeat(3,1fr)}}
+.buy{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,5vw,48px);display:grid;gap:16px;justify-items:start}
+.price{font:700 44px/1 "Space Grotesk"}
+.buy p{color:var(--mute);max-width:56ch}
+details{border-top:1px solid var(--line);padding:18px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{font-weight:700;font-size:18px;cursor:pointer}
+details p{color:var(--mute);margin-top:8px;max-width:66ch}
+.faq{margin-top:24px}
+footer.w{padding-block:48px;color:var(--mute);font-size:15px;display:flex;gap:18px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="w top"><b>2027 Command Center</b><a href="/demo/">Live demo</a></div>
+<main class="w">
+ <div class="hero">
+  <h1>Your whole year on one screen</h1>
+  <p class="lead">Goals, today's tasks, your week, your money and your habits in one dashboard. Answer a short setup and it's built around your life.</p>
+  <div class="cta"><a class="btn" data-buy>Get access</a><a class="btn alt" href="/demo/">Try the live demo</a></div>
+  <img class="shot" src="/img/today.webp" width="1280" height="800" alt="The Today screen: a task list with progress, deadlines, daily counters, water and sleep">
+ </div>
+
+ <section>
+  <h2>See how the parts of your life connect</h2>
+  <div class="row"><div><h3>A map of your year</h3><p>Name up to six areas, such as health, money or family. Tap one to see its goals and what it feeds. Lines show where one area helps another.</p></div><img class="shot" loading="lazy" src="/img/focus.webp" width="1280" height="800" alt="The 2027 Focus mind map with six connected areas"></div>
+  <div class="row flip"><div><h3>A week you can move around</h3><p>Drag blocks to new times and days, stretch them, or tap an empty spot to add one. It works with a mouse or a finger.</p></div><img class="shot" loading="lazy" src="/img/week.webp" width="1280" height="800" alt="The week calendar with colored time blocks"></div>
+  <div class="row"><div><h3>Money you can read at a glance</h3><p>See this month's income against your target, what you still owe on one payoff, and one side goal. You type the numbers in; no bank login.</p></div><img class="shot" loading="lazy" src="/img/money.webp" width="1280" height="800" alt="The Money screen with income target, payoff and a monthly plan chart"></div>
+ </section>
+
+ <section>
+  <h2>How it works</h2>
+  <ol>
+   <li><div><b>Get access</b><span>Pay through Stripe and you go straight to your personal access link.</span></div></li>
+   <li><div><b>Answer the setup</b><span>Six short screens: areas, connections, habits, money, schedule and dates.</span></div></li>
+   <li><div><b>Open it every day</b><span>Tick tasks, log your numbers and watch your streaks build.</span></div></li>
+  </ol>
+ </section>
+
+ <section id="buy">
+  <div class="buy">
+   <h2>Get your own Command Center</h2>
+   <div class="price" id="price" hidden></div>
+   <p id="price-note" hidden></p>
+   <p>The full dashboard with your own goals, numbers and schedule. Opens in the browser on your phone, tablet or computer.</p>
+   <div class="cta"><a class="btn" data-buy>Get access</a><a class="btn alt" href="/demo/">Try the live demo</a></div>
+  </div>
+ </section>
+
+ <section>
+  <h2>Questions</h2>
+  <div class="faq">
+   <details><summary>Do I need to install anything?</summary><p>No. It runs in your browser. You can add it to your phone's home screen like any website.</p></details>
+   <details><summary>Where is my information saved?</summary><p>In the browser you use. It isn't sent to us, so we can't see it. That also means your phone and computer don't sync, and clearing your browser data erases it. You can download a backup file and restore it on another device.</p></details>
+   <details><summary>Does it connect to my bank or calendar?</summary><p>No. You type in what you want to track.</p></details>
+   <details><summary>I bought it. How do I get back in?</summary><p>Open the access link you saved when you paid. It works on any device.<span id="help"></span></p></details>
+  </div>
+ </section>
+</main>
+<footer class="w"><span>Made by Tangible Consult</span><a href="/privacy.html">Privacy</a><a href="https://tangibleconsult.com">tangibleconsult.com</a></footer>
+<script src="/config.js"></script>
+<script>
+const c=window.CC_CONFIG||{},ok=/^https:\/\//.test(c.checkoutUrl||'');
+document.querySelectorAll('[data-buy]').forEach(a=>{if(ok){const u=new URL(c.checkoutUrl);new URLSearchParams(location.search).forEach((v,k)=>{if(/^utm_(source|medium|campaign|term|content)$/.test(k))u.searchParams.set(k,v)});a.href=u}else{a.textContent='Opening soon';a.classList.add('off');a.setAttribute('aria-disabled','true')}});
+const put=(id,t)=>{if(t){const e=document.getElementById(id);e.textContent=t;e.hidden=false}};
+put('price',c.price);put('price-note',c.priceNote);
+if(c.contactEmail)document.getElementById('help').textContent=' Lost it? Write to '+c.contactEmail+'.';
+</script>
+</body>
+</html>

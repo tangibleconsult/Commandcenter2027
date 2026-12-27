@@ -1,0 +1,13 @@
+[build]
+  publish = "site"
+  command = "test -f private/app.html || (echo 'private/app.html is missing: add the paid app before deploying' && exit 1)"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["private/app.html"]
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
