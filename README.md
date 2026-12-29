@@ -6,7 +6,7 @@ Sales page, live demo and paid access for the 2027 Command Center dashboard.
 | --- | --- |
 | `site/index.html` | Sales page for ads |
 | `site/config.js` | Payment link, price and contact email |
-| `site/demo/` | Look-only demo with sample data, no setup wizard |
+| `site/demo/` | Look-only demo with sample data: 12 resolutions, 14 plans, sales, money and more. No setup or editing |
 | `netlify/functions/access.mjs` | Checks the Stripe purchase, then opens `/app` |
 | `private/app.html` | The paid app. **Not in this repo while the repo is public** |
 

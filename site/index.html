@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2027 Command Center: your whole year on one screen</title>
-<meta name="description" content="A dashboard for your goals, week, money and habits. Answer a short setup and it's yours. Try the live demo first.">
+<title>2027 Command Center: resolutions with a plan behind them</title>
+<meta name="description" content="Pick your 2027 resolutions and follow ready-made plans for your money, sales, health and family. Know what to do every day. Try the free demo.">
 <meta property="og:title" content="2027 Command Center">
-<meta property="og:description" content="Your goals, week, money and habits on one screen. Try the live demo.">
+<meta property="og:description" content="Resolutions with a plan behind them. Try the free demo.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
@@ -50,32 +50,53 @@ details:last-child{border-bottom:1px solid var(--line)}
 summary{font-weight:700;font-size:18px;cursor:pointer}
 details p{color:var(--mute);margin-top:8px;max-width:66ch}
 .faq{margin-top:24px}
+.plans{display:grid;gap:26px 40px;margin-top:30px}@media(min-width:700px){.plans{grid-template-columns:repeat(6,1fr)}.plans>div{grid-column:span 2}.plans>div:nth-child(n+4){grid-column:span 3}}
+.plans h3{font-size:21px;padding-bottom:8px;border-bottom:1px solid var(--line)}.plans ul{list-style:none;margin:10px 0 0;padding:0;color:var(--mute)}.plans li{padding:5px 0}.plans li b{color:var(--ink)}
 footer.w{padding-block:48px;color:var(--mute);font-size:15px;display:flex;gap:18px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<div class="w top"><b>2027 Command Center</b><a href="/demo/">Live demo</a></div>
+<div class="w top"><b>2027 Command Center</b><a href="/demo/">Free demo</a></div>
 <main class="w">
- <div class="hero">
-  <h1>Your whole year on one screen</h1>
-  <p class="lead">Goals, today's tasks, your week, your money and your habits in one dashboard. Answer a short setup and it's built around your life.</p>
-  <div class="cta"><a class="btn" data-buy>Get access</a><a class="btn alt" href="/demo/">Try the live demo</a></div>
-  <img class="shot" src="/img/today.webp" width="1280" height="800" alt="The Today screen: a task list with progress, deadlines, daily counters, water and sleep">
+<div class="hero">
+  <h1>Make 2027 the year you stick with it</h1>
+  <p class="lead">Pick your resolutions, follow a ready-made plan for each one, and open one dashboard every morning to see what to do next.</p>
+  <div class="cta"><a class="btn" data-buy>Get access</a><a class="btn alt" href="/demo/">Try the free demo</a></div>
+  <img class="shot" src="/img/today.webp" width="1280" height="800" alt="The Today screen: a daily task list with progress, deadlines, daily counters and streaks">
  </div>
 
  <section>
-  <h2>See how the parts of your life connect</h2>
-  <div class="row"><div><h3>A map of your year</h3><p>Name up to six areas, such as health, money or family. Tap one to see its goals and what it feeds. Lines show where one area helps another.</p></div><img class="shot" loading="lazy" src="/img/focus.webp" width="1280" height="800" alt="The 2027 Focus mind map with six connected areas"></div>
-  <div class="row flip"><div><h3>A week you can move around</h3><p>Drag blocks to new times and days, stretch them, or tap an empty spot to add one. It works with a mouse or a finger.</p></div><img class="shot" loading="lazy" src="/img/week.webp" width="1280" height="800" alt="The week calendar with colored time blocks"></div>
-  <div class="row"><div><h3>Money you can read at a glance</h3><p>See this month's income against your target, what you still owe on one payoff, and one side goal. You type the numbers in; no bank login.</p></div><img class="shot" loading="lazy" src="/img/money.webp" width="1280" height="800" alt="The Money screen with income target, payoff and a monthly plan chart"></div>
+  <h2>Start with what you want to change</h2>
+  <div class="row"><div><h3>12 resolutions, each with a first step</h3><p>Get in shape, save money, pay off debt, grow your business, find a better job, read more. Pick one and you get a small daily step, a weekly step and a 30-day goal. You can add your own too.</p></div><a href="/demo/#resolutions"><img class="shot" loading="lazy" src="/img/resolutions.webp" width="1280" height="800" alt="The Resolutions page with ready-made starter plans"></a></div>
+ </section>
+
+ <section>
+  <h2>Then follow a real plan</h2>
+  <p class="lead" style="margin-top:14px">14 plans come ready to use. Every step, number and rule is yours to change.</p>
+  <div class="plans">
+   <div><h3>Business</h3><ul><li><b>Sales plan:</b> calls, proposals and follow-ups</li><li><b>Growth plan:</b> become a top local name</li><li><b>Marketing plan:</b> one recording, a week of posts</li></ul></div>
+   <div><h3>Money</h3><ul><li><b>Money plan:</b> a steady path and a stretch path</li><li><b>Bills calendar:</b> what is due, and when</li><li><b>Debt payoff plan:</b> what to pay first</li></ul></div>
+   <div><h3>Extra income</h3><ul><li><b>Job search plan:</b> applications that get replies</li><li><b>Side income plan:</b> sell, stream or freelance</li></ul></div>
+   <div><h3>Life</h3><ul><li><b>Health plan:</b> move, eat, sleep</li><li><b>Calm plan:</b> for the hard days</li><li><b>Family plan:</b> time that counts</li></ul></div>
+   <div><h3>Big picture</h3><ul><li><b>Year plan:</b> month-by-month targets</li><li><b>Daily and weekly routine</b></li><li><b>90-day challenge:</b> five small things a day</li></ul></div>
+  </div>
+  <a href="/demo/#plans"><img class="shot" style="margin-top:34px" loading="lazy" src="/img/plans.webp" width="1280" height="800" alt="The Plans page with the sales plan open"></a>
+ </section>
+
+ <section>
+  <h2>See it all working together</h2>
+  <div class="row"><div><h3>Grow your business</h3><p>Track calls, proposals, reviews and new clients next to your targets. A calculator shows how many calls it takes to reach your number.</p></div><a href="/demo/#growth"><img class="shot" loading="lazy" src="/img/growth.webp" width="1280" height="800" alt="The Sales and growth scorecard"></a></div>
+  <div class="row flip"><div><h3>Stay on top of your money</h3><p>See this month's income against your target, what you still owe and how your savings are growing. You type the numbers in; no bank login.</p></div><a href="/demo/#money"><img class="shot" loading="lazy" src="/img/money.webp" width="1280" height="800" alt="The Money screen with income, payoff and savings"></a></div>
+  <div class="row"><div><h3>Plan your week</h3><p>Drag blocks to new times and days, or tap an empty spot to add one. It works with a mouse or a finger.</p></div><a href="/demo/#week"><img class="shot" loading="lazy" src="/img/week.webp" width="1280" height="800" alt="The week calendar with colored time blocks"></a></div>
+  <div class="row flip"><div><h3>See how it connects</h3><p>Extra income builds your cushion. Sleep makes the workday easier. Tap an area on the map to see its goals and what it helps.</p></div><a href="/demo/#focus"><img class="shot" loading="lazy" src="/img/focus.webp" width="1280" height="800" alt="The 2027 Focus map with six connected areas"></a></div>
  </section>
 
  <section>
   <h2>How it works</h2>
   <ol>
-   <li><div><b>Get access</b><span>Pay through Stripe and you go straight to your personal access link.</span></div></li>
-   <li><div><b>Answer the setup</b><span>Six short screens: areas, connections, habits, money, schedule and dates.</span></div></li>
-   <li><div><b>Open it every day</b><span>Tick tasks, log your numbers and watch your streaks build.</span></div></li>
+   <li><div><b>Answer a few questions</b><span>Your goals, habits, money and schedule. Six short screens.</span></div></li>
+   <li><div><b>Pick your resolutions</b><span>Their daily steps go straight onto your Today list.</span></div></li>
+   <li><div><b>Open it every day</b><span>Check things off, keep your streak and review it on the weekend.</span></div></li>
   </ol>
  </section>
 
@@ -84,14 +105,16 @@ footer.w{padding-block:48px;color:var(--mute);font-size:15px;display:flex;gap:18
    <h2>Get your own Command Center</h2>
    <div class="price" id="price" hidden></div>
    <p id="price-note" hidden></p>
-   <p>The full dashboard with your own goals, numbers and schedule. Opens in the browser on your phone, tablet or computer.</p>
-   <div class="cta"><a class="btn" data-buy>Get access</a><a class="btn alt" href="/demo/">Try the live demo</a></div>
+   <p>The full dashboard with your own resolutions, all 14 plans, your numbers and your schedule. Opens in the browser on your computer or phone.</p>
+   <div class="cta"><a class="btn" data-buy>Get access</a><a class="btn alt" href="/demo/">Try the free demo</a></div>
   </div>
  </section>
 
  <section>
   <h2>Questions</h2>
   <div class="faq">
+   <details><summary>Do I need a business to use it?</summary><p>No. Leave out the business parts in the setup and use it for your money, health, family and habits.</p></details>
+   <details><summary>Is this coaching?</summary><p>No. It gives you ready-made plans and keeps you organized. It isn't medical, legal or financial advice, and nobody reviews your entries.</p></details>
    <details><summary>Do I need to install anything?</summary><p>No. It runs in your browser. You can add it to your phone's home screen like any website.</p></details>
    <details><summary>Where is my information saved?</summary><p>In the browser you use. It isn't sent to us, so we can't see it. That also means your phone and computer don't sync, and clearing your browser data erases it. You can download a backup file and restore it on another device.</p></details>
    <details><summary>Does it connect to my bank or calendar?</summary><p>No. You type in what you want to track.</p></details>
