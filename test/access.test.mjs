@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const file = join(mkdtempSync(join(tmpdir(), 'cc-')), 'app.html'); writeFileSync(file, 'PAID APP');
+const file = join(mkdtempSync(join(tmpdir(), 'cc-')), 'app.html'); writeFileSync(file, '<title>x</title>PAID APP');
 Object.assign(process.env, { APP_HTML: file, ACCESS_SECRET: 'x'.repeat(40), PRICE: '29', ZOHO_ACCOUNT_ID: '1', ZOHO_CLIENT_ID: 'c', ZOHO_CLIENT_SECRET: 's', ZOHO_REFRESH_TOKEN: 'r', ZOHO_SIGNING_KEY: 'k' });
 const { default: handler, sign, paidId } = await import('../netlify/functions/access.mjs');
 const get = (path, cookie) => handler(new Request('https://x.test' + path, { headers: cookie ? { cookie: 'cc_access=' + cookie } : {} }));
@@ -15,8 +15,8 @@ const back = (v = {}, key = 'k') => { const p = { ...paid, ...v }; return '/unlo
 test('a buyer gets the download and the online app', async () => {
   const r = await get(back()); assert.equal(r.status, 200);
   const c = r.headers.get('set-cookie').match(/cc_access=([^;]+)/)[1];
-  const d = await get('/download', c); assert.equal(await d.text(), 'PAID APP'); assert.match(d.headers.get('content-disposition'), /attachment; filename="2027-Command-Center.html"/);
-  const a = await get('/app', c); assert.equal(await a.text(), 'PAID APP'); assert.equal(a.headers.get('content-disposition'), null);
+  const d = await get('/download', c); assert.equal(await d.text(), '<title>x</title>PAID APP'); assert.match(d.headers.get('content-disposition'), /attachment; filename="2027-Command-Center.html"/);
+  const a = await get('/app', c); assert.match(await a.text(), /app\.webmanifest.*PAID APP/); assert.equal(a.headers.get('content-disposition'), null);
   const link = (await (await get(back())).text()).match(/value="([^"]+)"/)[1].replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n));
   assert.equal((await get(link.replace('https://x.test', ''))).status, 200);          // the saved link works again
 });

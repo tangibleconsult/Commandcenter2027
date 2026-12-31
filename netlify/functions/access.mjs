@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 
 const PRODUCT = 'command-center-2027';
 const FILE = '2027-Command-Center.html';
+const INSTALL = '<link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" href="/img/icon-180.png"><link rel="icon" href="/img/icon-192.png"><meta name="theme-color" content="#070a08">';   // lets people install it like an app
 const COOKIE = 'cc_access';
 const COOKIE_SECONDS = 400 * 24 * 3600;
 const FIELDS = ['payments_session_id', 'payment_session_status', 'payment_id', 'payment_status', 'amount', 'udf1', 'udf2', 'udf3', 'udf4', 'udf5'];
@@ -65,10 +66,11 @@ const page = (title, inner) => `<!DOCTYPE html><html lang="en"><head><meta chars
 const locked = () => page('Get access', `<h1>This page is for customers</h1><p>Bought it already? Open the access link you saved when you paid. It works on any device.</p><p><a class="b" href="/#buy">Get access</a> <a href="/demo/">See the demo</a></p>`);
 const busy = () => page('Try again', `<h1>Checkout isn't answering</h1><p>You haven't been charged. Wait a minute, then try again.</p><p><a class="b" href="/buy">Try again</a></p>`);
 const welcome = link => page('Your dashboard is ready', `<h1>Thank you. Here's your dashboard.</h1>
-<p><a class="b" href="/download">Download the file</a> <a href="/app">Or open it online</a></p>
-<p><b>On a computer:</b> download the file and double-click it. It opens in your browser. Keep it in one place, because your entries stay with that file and browser.</p>
-<p><b>On a phone:</b> open it online, then add the page to your home screen.</p>
-<p><b>In Claude:</b> start a chat, attach the file, and write "Publish this file as an artifact, exactly as it is."</p>
+<p><a class="b" href="/app">Open my dashboard</a> <a href="/download">Download the file</a></p>
+<p><b>Phone:</b> open it, then choose "Add to Home Screen" in your browser's menu. It gets its own icon, like an app.</p>
+<p><b>Computer:</b> open it in Chrome or Edge and choose "Install" in the browser's menu, or just bookmark it.</p>
+<p><b>Prefer a file?</b> Download it and double-click it. It also works in Claude: attach it to a chat and write "Publish this file as an artifact, exactly as it is."</p>
+<p>Pick one place to use it. What you type stays there and doesn't sync to your other devices.</p>
 <h2>Save this link</h2><p>It's how you get back in or download again. Anyone with the link can open the app, so keep it private.</p>
 <input id="l" readonly aria-label="Your access link" value="${esc(link)}"><button id="c">Copy link</button>
 <script>document.getElementById('c').onclick=async e=>{const i=document.getElementById('l');i.select();try{await navigator.clipboard.writeText(i.value)}catch(x){document.execCommand('copy')}e.target.textContent='Copied'}</script>`);
@@ -90,7 +92,8 @@ export default async req => {
   const id = verify(readCookie(req), secret);
   if (!id || blocked(id)) return html(locked(), 403);
   const file = await readFile(process.env.APP_HTML || 'private/app.html', 'utf8');
-  return html(file, 200, url.pathname === '/download' ? { 'content-disposition': `attachment; filename="${FILE}"` } : {});
+  if (url.pathname === '/download') return html(file, 200, { 'content-disposition': `attachment; filename="${FILE}"` });
+  return html(file.replace('</title>', '</title>' + INSTALL), 200);
 };
 
 export const config = { path: ['/buy', '/unlock', '/download', '/app'] };

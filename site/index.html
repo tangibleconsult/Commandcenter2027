@@ -9,18 +9,18 @@
 <meta property="og:description" content="Resolutions with a plan behind them. Try the free demo.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050505;--card:#141414;--line:#2e2e2e;--ink:#fafafa;--mute:#b0b0b0;--blue:#23b729;--cyan:#fafafa}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
-h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:Figtree,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
 p{margin:0}
 a{color:var(--cyan)}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
 .w{max-width:1120px;margin:auto;padding:0 20px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px}
-.top b{font-family:Inter,system-ui,sans-serif;font-size:18px}
+.top b{font-family:Figtree,system-ui,sans-serif;font-size:18px}
 .top a{text-decoration:none;font-weight:700;padding:10px 0}
 .hero{padding-block:44px 0;display:grid;gap:18px;justify-items:start}
 h1,h2{letter-spacing:-.025em}
@@ -40,11 +40,11 @@ h2{font-size:clamp(28px,4.4vw,42px);max-width:22ch}
 @media(min-width:820px){.row{grid-template-columns:5fr 7fr;gap:48px}.row.flip{grid-template-columns:7fr 5fr}.row.flip>div{order:2}}
 ol{margin:26px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:22px}
 ol li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px}
-ol li::before{content:counter(s);font:700 28px Inter,system-ui,sans-serif;color:var(--blue)}
+ol li::before{content:counter(s);font:700 28px Figtree,system-ui,sans-serif;color:var(--blue)}
 ol b{display:block;font-size:19px}ol span{color:var(--mute)}
 @media(min-width:820px){ol{grid-template-columns:repeat(3,1fr)}}
 .buy{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,5vw,48px);display:grid;gap:16px;justify-items:start}
-.price{font:700 44px/1 Inter,system-ui,sans-serif}
+.price{font:700 44px/1 Figtree,system-ui,sans-serif}
 .buy p{color:var(--mute);max-width:56ch}
 details{border-top:1px solid var(--line);padding:18px 0}
 details:last-child{border-bottom:1px solid var(--line)}
@@ -68,7 +68,7 @@ footer.w{padding-block:48px;color:var(--mute);font-size:15px;display:flex;gap:18
 
  <section>
   <h2>Type your day in one sentence</h2>
-  <div class="row"><div><h3>It sorts itself out</h3><p>Write "walked 20 minutes, saved $15, dentist at 3pm" and each part goes where it belongs. The sun rises over your dashboard as you finish the day.</p></div><a href="/demo/"><img class="shot" loading="lazy" src="/img/type.webp" width="1280" height="800" alt="Typing one sentence and seeing it split into water, savings, reading and appointments"></a></div>
+  <div class="row"><div><h3>It sorts itself out</h3><p>Write "walked 20 minutes, saved $15, dentist at 3pm" and each part goes where it belongs. The northern lights get brighter as you finish the day.</p></div><a href="/demo/"><img class="shot" loading="lazy" src="/img/type.webp" width="1280" height="800" alt="Typing one sentence and seeing it split into water, savings, reading and appointments"></a></div>
  </section>
 
  <section>
@@ -110,7 +110,7 @@ footer.w{padding-block:48px;color:var(--mute);font-size:15px;display:flex;gap:18
  <section>
   <h2>How it works</h2>
   <ol>
-   <li><div><b>Download it</b><span>Pay once and get your dashboard right away. Open the file on your computer or use the online version on your phone.</span></div></li>
+   <li><div><b>Get it</b><span>Pay once and open your dashboard right away. Add it to your phone or computer and it gets its own icon, like an app.</span></div></li>
    <li><div><b>Make it yours</b><span>Answer a few questions and pick your resolutions. Their daily steps go straight onto your Today list.</span></div></li>
    <li><div><b>Open it every day</b><span>Check things off, keep your streak and review it on the weekend.</span></div></li>
   </ol>
@@ -122,7 +122,7 @@ footer.w{padding-block:48px;color:var(--mute);font-size:15px;display:flex;gap:18
    <p id="failed" role="status" hidden style="color:var(--ink);font-weight:700">The payment didn't go through. You can try again.</p>
    <div class="price" id="price" hidden></div>
    <p id="price-note" hidden></p>
-   <p>The full dashboard with your own resolutions, all 14 plans, your health, your numbers and your schedule. You get a file to download and an online version for your phone.</p>
+   <p>The full dashboard with your own resolutions, all 14 plans, your health, your numbers and your schedule. Use it on your phone or computer, and download a copy to keep.</p>
    <div class="cta"><a class="btn" data-buy>Get it now</a><a class="btn alt" href="/demo/">Try the free demo</a></div>
   </div>
  </section>
@@ -132,7 +132,7 @@ footer.w{padding-block:48px;color:var(--mute);font-size:15px;display:flex;gap:18
   <div class="faq">
    <details><summary>Do I need a business to use it?</summary><p>No. Leave out the business parts in the setup and use it for your money, health, family and habits.</p></details>
    <details><summary>Is this coaching?</summary><p>No. It gives you ready-made plans and keeps you organized. It isn't medical, legal or financial advice, and nobody reviews your entries.</p></details>
-   <details><summary>What do I get?</summary><p>One file that opens in your web browser, and a link to the same dashboard online. There's nothing to install. On a phone, use the online version and add it to your home screen.</p></details>
+   <details><summary>What do I get? Is it an app?</summary><p>A private link to your dashboard that works on a phone, tablet or computer, plus a copy you can download. Add it to your home screen and it opens like an app. There's no app store and no account to create.</p></details>
    <details><summary>Can I use it in Claude?</summary><p>Yes. Attach the file to a chat and ask Claude to publish it as an artifact, exactly as it is. You need your own Claude account.</p></details>
    <details><summary>Where is my information saved?</summary><p>In the browser you use. It isn't sent to us, so we can't see it. That also means your phone and computer don't sync, and clearing your browser data erases it. You can download a backup file and restore it on another device.</p></details>
    <details><summary>Does it connect to my bank or calendar?</summary><p>No. You type in what you want to track.</p></details>
