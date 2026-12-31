@@ -469,7 +469,7 @@ body{background:#050505}
 .pp .late small{color:#fff;font-weight:700}
 .av{background:#dcdcdc;color:#111}
 .banner{background:#1c1c1c;border-color:#ffffff2e}
-.card a,.goals a{text-decoration:underline}
+main .card a:not(.calm){color:var(--ink);text-decoration:underline}
 :focus-visible{outline-color:#fff}
 </style>
 <div class="sky" aria-hidden="true"><canvas id="stars"></canvas><div class="sunb"></div><div class="land"></div></div>
@@ -657,8 +657,8 @@ const book=()=>S.app.book||(S.app.book=EDIT?{t:'',n:300,p:0}:{t:'The Long Way Up
 const bookHTML=()=>{const b=book();return b.t?`<div class="bookw"><div class="bk"><span>${esc(b.t)}</span><i></i></div><div><b>${esc(b.t)}</b><div class="bigv" style="margin-top:8px">${Math.round(b.p/b.n*100)}<small style="font-size:.5em">%</small></div><div class="track" style="margin:8px 0 5px"><i style="width:${b.p/b.n*100}%"></i></div><div class="mute" style="font-size:14px">Page ${b.p} of ${b.n}</div><div class="plus"><button data-bk="5" aria-label="5 more pages">+5</button><button data-bk="10" aria-label="10 more pages">+10</button><button data-bk="20" aria-label="20 more pages">+20</button></div></div></div>`:'<p class="mute" style="margin:8px 0 0">No book yet. <a href="#life" style="color:var(--cyan)">Add the one you\'re reading</a>.</p>'};
 const addPages=n=>{const b=book();if(b.t)b.p=Math.min(b.n,b.p+n);const c=P.counters.find(c=>/page|read/i.test(c[1]));if(c){const D=day(TODAY);D[c[0]]=(D[c[0]]||0)+n}};
 const renderToday=()=>{const{w,items}=todaysPlan(),D=day(TODAY);greet();
- const L=items.map(i=>({...i,at:i.at??atOf(i.t),done:!!D.ticks[i.id]})),timed=L.filter(i=>i.at!=null).sort((a,b)=>a.at-b.at),free=L.filter(i=>i.at==null),nm=(d=>d.getHours()*60+d.getMinutes())(new Date());
- const row=i=>`<li class="ti${i.done?' done':''}"><button class="chk" data-tk="${esc(i.id)}" aria-label="Done: ${esc(i.t)}" aria-pressed="${i.done}"></button><div class="t">${esc(i.at!=null&&i.plan!=='own'?i.t.replace(T_RE,'').replace(/\s+/g,' ').trim():i.t)}</div>${i.plan==='own'?`<span style="display:flex;align-items:center"><time>${i.at!=null?hm(i.at):''}</time><button class="x" data-od="${esc(i.id)}" aria-label="Remove ${esc(i.t)}">×</button></span>`:`<time>${i.at!=null?hm(i.at):''}</time>`}</li>`;
+ const L=items.map(i=>({...i,px:i.at==null,at:i.at??atOf(i.t),done:!!D.ticks[i.id]})),timed=L.filter(i=>i.at!=null).sort((a,b)=>a.at-b.at),free=L.filter(i=>i.at==null),nm=(d=>d.getHours()*60+d.getMinutes())(new Date());
+ const row=i=>`<li class="ti${i.done?' done':''}"><button class="chk" data-tk="${esc(i.id)}" aria-label="Done: ${esc(i.t)}" aria-pressed="${i.done}"></button><div class="t">${esc(i.px&&i.at!=null&&i.plan!=='own'?i.t.replace(T_RE,'').replace(/\s+/g,' ').trim():i.t)}</div>${i.plan==='own'?`<span style="display:flex;align-items:center"><time>${i.at!=null?hm(i.at):''}</time><button class="x" data-od="${esc(i.id)}" aria-label="Remove ${esc(i.t)}">×</button></span>`:`<time>${i.at!=null?hm(i.at):''}</time>`}</li>`;
  let h='',put=false;timed.forEach(i=>{if(!put&&i.at>nm){h+=`<li class="nowl"><i></i>${hm(nm)}</li>`;put=true}h+=row(i)});if(!put)h+=`<li class="nowl"><i></i>${hm(nm)}</li>`;h+=free.map(row).join('');
  const sc=$('task-list').scrollTop;$('task-list').innerHTML=h;$('task-list').scrollTop=sc;
  const n=L.filter(i=>i.done).length,pct=L.length?Math.round(n/L.length*100):0;
@@ -704,7 +704,7 @@ const parseDay=txt=>{const out=[],used=new Set();const segs=txt.replace(/(\d),(\
   if(n!=null&&/\b(earned|got paid|invoice paid)\b/.test(l)){push('cash','Income','+'+money(n),'jar-card',()=>{S.app.rev=(+S.app.rev||0)+n});continue}
   if(n!=null&&/\b(saved|put away)\b/.test(l)){push('cash',P.money.sideName,'+'+money(n),'jar-card',()=>{S.app.cards=(+S.app.cards||0)+n});continue}
   if(n!=null&&/\bpaid\b/.test(l)&&(ovl(l,P.money.payName)>=.5||/\b(debt|loan)\b/.test(l))){push('cash',P.money.payName,money(n)+' paid','jar-card',()=>{S.app.lou=(+S.app.lou||0)+n});continue}
-  const past=DONE.test(s);
+  const past=DONE.test(s)||(atOf(s)==null&&!/\btomorrow\b/.test(l)&&P.habits.some(h=>ovl(l,h[1])>=.6));
   if(n!=null&&/\bpages?\b/.test(l)){push('book',book().t||'Pages read','+'+n+' pages','book-card',()=>addPages(n));hit=true}
   else if(n!=null&&!/\btomorrow\b/.test(l)&&past){const c=P.counters.find(c=>{const a=stems(c[1]),b=stems(l);return a.some(x=>b.includes(x))||(/movement|exercise|walk/i.test(c[1])&&/walk|ran|run|workout|worked out|exercis|gym|bike/.test(l)&&/min/.test(l))});if(c){push('count',c[1],'+'+n,'ct-'+c[0],()=>{D[c[0]]=(D[c[0]]||0)+n});hit=true}}
   if(past){
