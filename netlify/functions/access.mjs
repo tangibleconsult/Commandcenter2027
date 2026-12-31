@@ -1,38 +1,57 @@
-// Paid access. /unlock checks a Stripe purchase and sets a signed cookie; /app serves the paid app to holders.
+// Paid access through Zoho Payments.
+//   /buy       creates a checkout and sends the buyer to Zoho's payment page
+//   /unlock    Zoho sends paid buyers here; the signature proves the payment, then they get their files
+//   /download  the dashboard as one HTML file       /app  the same dashboard, online
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
+const PRODUCT = 'command-center-2027';
+const FILE = '2027-Command-Center.html';
 const COOKIE = 'cc_access';
-const RECHECK_MS = 24 * 3600e3;            // ask Stripe again once a day, so refunds and cancellations take effect
 const COOKIE_SECONDS = 400 * 24 * 3600;
+const FIELDS = ['payments_session_id', 'payment_session_status', 'payment_id', 'payment_status', 'amount', 'udf1', 'udf2', 'udf3', 'udf4', 'udf5'];
+const NEEDED = ['ACCESS_SECRET', 'PRICE', 'ZOHO_ACCOUNT_ID', 'ZOHO_CLIENT_ID', 'ZOHO_CLIENT_SECRET', 'ZOHO_REFRESH_TOKEN', 'ZOHO_SIGNING_KEY'];
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const env = k => process.env[k] || '';
+const base = () => env('ZOHO_PAYMENTS_BASE') || 'https://payments.zoho.com';
+const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 
 const mac = (v, secret) => createHmac('sha256', secret).update(v).digest('base64url');
-export const sign = (sid, at, secret) => `${sid}.${at}.${mac(`${sid}.${at}`, secret)}`;
+export const sign = (id, at, secret) => `${id}.${at}.${mac(`${id}.${at}`, secret)}`;
 export const verify = (value, secret) => {
-  const [sid, at, sig, extra] = String(value || '').split('.');
-  if (!sid || !at || !sig || extra !== undefined) return null;
-  const want = Buffer.from(mac(`${sid}.${at}`, secret)), got = Buffer.from(sig);
-  return want.length === got.length && timingSafeEqual(want, got) ? { sid, at: Number(at) } : null;
+  const [id, at, sig, extra] = String(value || '').split('.');
+  if (!id || !at || !sig || extra !== undefined) return null;
+  return same(mac(`${id}.${at}`, secret), sig) ? id : null;
+};
+const blocked = id => env('BLOCKED_PAYMENTS').split(/[\s,]+/).includes(id);   // refunded or disputed payment IDs
+
+// Zoho signs the values it adds to the return address. Returns the payment ID when they are genuine, paid and for this product.
+export const paidId = q => {
+  const v = FIELDS.map(k => q.get(k) || ''), want = createHmac('sha256', env('ZOHO_SIGNING_KEY')).update(v.join('.')).digest();
+  const got = q.get('signature') || '';
+  if (!same(want.toString('hex'), got.toLowerCase()) && !same(want.toString('base64'), got)) return null;
+  const id = q.get('payment_id') || '';
+  return q.get('payment_session_status') === 'succeeded' && q.get('payment_status') === 'succeeded' && q.get('udf1') === PRODUCT && /^\w+$/.test(id) && !blocked(id) ? id : null;
 };
 
-// 'ok' | 'no' | 'unknown' (Stripe could not be reached)
-export const checkPurchase = async (sid, fetcher = fetch) => {
-  if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sid || '')) return 'no';
-  let res;
-  try {
-    res = await fetcher(`https://api.stripe.com/v1/checkout/sessions/${sid}?expand[]=payment_intent.latest_charge&expand[]=subscription`,
-      { headers: { Authorization: `Bearer ${env('STRIPE_SECRET_KEY')}` } });
-  } catch { return 'unknown'; }
-  if (res.status === 404 || res.status === 400) return 'no';
-  if (!res.ok) return 'unknown';
-  const s = await res.json();
-  if (s.payment_link !== env('STRIPE_PAYMENT_LINK_ID')) return 'no';   // a payment for something else
-  if (s.status !== 'complete' || !['paid', 'no_payment_required'].includes(s.payment_status)) return 'no';
-  if (s.mode === 'subscription') return ['active', 'trialing', 'past_due'].includes(s.subscription?.status) ? 'ok' : 'no';
-  const charge = s.payment_intent?.latest_charge;
-  return charge && (charge.refunded || charge.disputed) ? 'no' : 'ok';
+let token = { v: '', until: 0 };
+const accessToken = async () => {
+  if (Date.now() < token.until) return token.v;
+  const r = await fetch(`${env('ZOHO_ACCOUNTS_BASE') || 'https://accounts.zoho.com'}/oauth/v2/token`, { method: 'POST', body: new URLSearchParams({
+    grant_type: 'refresh_token', refresh_token: env('ZOHO_REFRESH_TOKEN'), client_id: env('ZOHO_CLIENT_ID'), client_secret: env('ZOHO_CLIENT_SECRET') }) });
+  const j = await r.json();
+  if (!j.access_token) throw new Error('Zoho sign-in failed: ' + (j.error || r.status));
+  token = { v: j.access_token, until: Date.now() + 50 * 60e3 };
+  return token.v;
+};
+const checkoutUrl = async origin => {
+  const r = await fetch(`${base()}/api/v1/paymentsessions?account_id=${encodeURIComponent(env('ZOHO_ACCOUNT_ID'))}`, {
+    method: 'POST', headers: { Authorization: 'Zoho-oauthtoken ' + await accessToken(), 'content-type': 'application/json' },
+    body: JSON.stringify({ amount: Number(env('PRICE')), currency: 'USD', configurations: { allowed_payment_methods: ['card'], hosted_checkout_parameters: {
+      description: '2027 Command Center', success_url: `${origin}/unlock`, failure_url: `${origin}/?payment=failed#buy`, udf1: PRODUCT } } }) });
+  const j = await r.json(), key = j.payments_session?.access_key;
+  if (!key) throw new Error('Zoho checkout failed: ' + (j.message || r.status));
+  return `${base()}/hostedcheckout/${encodeURIComponent(key)}`;
 };
 
 const cookieHeader = v => `${COOKIE}=${v}; Path=/; Max-Age=${COOKIE_SECONDS}; HttpOnly; Secure; SameSite=Lax`;
@@ -41,36 +60,37 @@ const html = (body, status = 200, extra = {}) => new Response(body, { status, he
   'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex', ...extra } });
 
 const page = (title, inner) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0d0d;color:#f1f1f1;font:17px/1.55 system-ui,sans-serif;padding:20px;box-sizing:border-box}main{max-width:480px;width:100%;box-sizing:border-box;background:#1b1b1b;border:1px solid #3c3c3c;border-radius:18px;padding:26px}h1{margin:0 0 10px;font-size:28px;line-height:1.15}p{color:#cacaca}a.b,button{display:inline-block;font:inherit;font-weight:700;padding:12px 20px;border-radius:999px;border:0;background:#23b729;color:#041505;text-decoration:none;cursor:pointer;margin:4px 6px 4px 0}button{background:#333;color:#fff}input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:inherit;padding:11px;border-radius:10px;border:1px solid #5b5b5b;background:#141414;margin:6px 0 10px}a{color:#c0c0c0}</style></head><body><main>${inner}</main></body></html>`;
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0d0d;color:#f1f1f1;font:17px/1.55 system-ui,sans-serif;padding:20px;box-sizing:border-box}main{max-width:480px;width:100%;box-sizing:border-box;background:#1b1b1b;border:1px solid #3c3c3c;border-radius:18px;padding:26px}h1{margin:0 0 10px;font-size:28px;line-height:1.15}h2{font-size:19px;margin:22px 0 0}p{color:#cacaca}a.b,button{display:inline-block;font:inherit;font-weight:700;padding:12px 20px;border-radius:999px;border:0;background:#23b729;color:#041505;text-decoration:none;cursor:pointer;margin:4px 6px 4px 0}button{background:#333;color:#fff}input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:inherit;padding:11px;border-radius:10px;border:1px solid #5b5b5b;background:#141414;margin:6px 0 10px}a{color:#c0c0c0}</style></head><body><main>${inner}</main></body></html>`;
 
 const locked = () => page('Get access', `<h1>This page is for customers</h1><p>Bought it already? Open the access link you saved when you paid. It works on any device.</p><p><a class="b" href="/#buy">Get access</a> <a href="/demo/">See the demo</a></p>`);
-const busy = () => page('Try again', `<h1>We couldn't check your purchase</h1><p>The payment service didn't answer. Your purchase is safe. Wait a minute, then reload this page.</p>`);
-const welcome = link => page('You have access', `<h1>You're in. Save this link first.</h1><p>This is your personal access link. Bookmark it or email it to yourself: you'll need it on a new phone or computer. Anyone with the link can open the app, so keep it private.</p>
-<input id="l" readonly aria-label="Your access link" value="${esc(link)}"><button id="c">Copy link</button><a class="b" href="/app">Open my dashboard</a>
+const busy = () => page('Try again', `<h1>Checkout isn't answering</h1><p>You haven't been charged. Wait a minute, then try again.</p><p><a class="b" href="/buy">Try again</a></p>`);
+const welcome = link => page('Your dashboard is ready', `<h1>Thank you. Here's your dashboard.</h1>
+<p><a class="b" href="/download">Download the file</a> <a href="/app">Or open it online</a></p>
+<p><b>On a computer:</b> download the file and double-click it. It opens in your browser. Keep it in one place, because your entries stay with that file and browser.</p>
+<p><b>On a phone:</b> open it online, then add the page to your home screen.</p>
+<p><b>In Claude:</b> start a chat, attach the file, and write "Publish this file as an artifact, exactly as it is."</p>
+<h2>Save this link</h2><p>It's how you get back in or download again. Anyone with the link can open the app, so keep it private.</p>
+<input id="l" readonly aria-label="Your access link" value="${esc(link)}"><button id="c">Copy link</button>
 <script>document.getElementById('c').onclick=async e=>{const i=document.getElementById('l');i.select();try{await navigator.clipboard.writeText(i.value)}catch(x){document.execCommand('copy')}e.target.textContent='Copied'}</script>`);
 
 export default async req => {
   const url = new URL(req.url), secret = env('ACCESS_SECRET');
-  if (secret.length < 32 || !env('STRIPE_SECRET_KEY') || !env('STRIPE_PAYMENT_LINK_ID')) return html(page('Not set up', '<h1>Access isn\'t set up yet</h1>'), 503);
+  if (secret.length < 32 || NEEDED.some(k => !env(k)) || !(Number(env('PRICE')) > 0)) return html(page('Not set up', '<h1>Checkout isn\'t set up yet</h1>'), 503);
 
+  if (url.pathname === '/buy') {
+    try { return new Response(null, { status: 303, headers: { location: await checkoutUrl(url.origin), 'cache-control': 'no-store' } }); }
+    catch (e) { console.error(e.message); return html(busy(), 503); }
+  }
   if (url.pathname === '/unlock') {
-    const sid = url.searchParams.get('session_id');
-    const r = await checkPurchase(sid);
-    if (r === 'unknown') return html(busy(), 503);
-    if (r === 'no') return html(locked(), 403);
-    return html(welcome(`${url.origin}/unlock?session_id=${sid}`), 200, { 'set-cookie': cookieHeader(sign(sid, Date.now(), secret)) });
+    const id = paidId(url.searchParams);
+    if (!id) return html(locked(), 403);
+    const q = new URLSearchParams([...FIELDS, 'signature'].filter(k => url.searchParams.get(k)).map(k => [k, url.searchParams.get(k)]));
+    return html(welcome(`${url.origin}/unlock?${q}`), 200, { 'set-cookie': cookieHeader(sign(id, Date.now(), secret)) });
   }
-
-  const held = verify(readCookie(req), secret);
-  if (!held) return html(locked(), 403);
-  const extra = {};
-  if (Date.now() - held.at > RECHECK_MS) {
-    const r = await checkPurchase(held.sid);
-    if (r === 'no') return html(locked(), 403, { 'set-cookie': `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` });
-    if (r === 'ok') extra['set-cookie'] = cookieHeader(sign(held.sid, Date.now(), secret));
-    // 'unknown': let a known customer in and check next time
-  }
-  return html(await readFile(process.env.APP_HTML || 'private/app.html', 'utf8'), 200, extra);
+  const id = verify(readCookie(req), secret);
+  if (!id || blocked(id)) return html(locked(), 403);
+  const file = await readFile(process.env.APP_HTML || 'private/app.html', 'utf8');
+  return html(file, 200, url.pathname === '/download' ? { 'content-disposition': `attachment; filename="${FILE}"` } : {});
 };
 
-export const config = { path: ['/app', '/unlock'] };
+export const config = { path: ['/buy', '/unlock', '/download', '/app'] };
