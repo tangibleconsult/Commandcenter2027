@@ -46,7 +46,7 @@ test('/buy opens a Zoho checkout at the set price, and fails safely', async () =
   const calls = [];
   globalThis.fetch = async (u, o) => { calls.push([u, o]); return Response.json(u.includes('/oauth/') ? { access_token: 't' } : { code: 0, payments_session: { access_key: 'abc' } }); };
   const r = await get('/buy'); assert.equal(r.status, 303); assert.equal(r.headers.get('location'), 'https://payments.zoho.com/hostedcheckout/abc');
-  const b = JSON.parse(calls[1][1].body); assert.equal(b.amount, 29); assert.equal(b.configurations.hosted_checkout_parameters.success_url, 'https://x.test/unlock');
+  const b = JSON.parse(calls[1][1].body); assert.equal(b.amount, 30.84); assert.match(b.configurations.hosted_checkout_parameters.description, /\$29\.00 \+ \$1\.84 sales tax/); assert.equal(b.configurations.hosted_checkout_parameters.success_url, 'https://x.test/unlock');
   globalThis.fetch = async () => Response.json({ message: 'no' }); assert.equal((await get('/buy')).status, 503);
 });
 test('nothing opens when the settings are missing', async () => {

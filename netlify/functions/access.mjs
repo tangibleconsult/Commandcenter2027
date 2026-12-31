@@ -14,6 +14,8 @@ const FIELDS = ['payments_session_id', 'payment_session_status', 'payment_id', '
 const NEEDED = ['ACCESS_SECRET', 'PRICE', 'ZOHO_ACCOUNT_ID', 'ZOHO_CLIENT_ID', 'ZOHO_CLIENT_SECRET', 'ZOHO_REFRESH_TOKEN', 'ZOHO_SIGNING_KEY'];
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const env = k => process.env[k] || '';
+// Sales tax is added to every purchase. TAX_RATE is a percent; 6.35 unless set otherwise.
+export const totals = () => { const price = Math.round(Number(env('PRICE')) * 100), rate = env('TAX_RATE') === '' ? 6.35 : Number(env('TAX_RATE')), tax = Math.round(price * rate / 100); return { price: price / 100, tax: tax / 100, total: (price + tax) / 100 }; };
 const base = () => env('ZOHO_PAYMENTS_BASE') || 'https://payments.zoho.com';
 const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 
@@ -46,10 +48,11 @@ const accessToken = async () => {
   return token.v;
 };
 const checkoutUrl = async origin => {
+  const t = totals();
   const r = await fetch(`${base()}/api/v1/paymentsessions?account_id=${encodeURIComponent(env('ZOHO_ACCOUNT_ID'))}`, {
     method: 'POST', headers: { Authorization: 'Zoho-oauthtoken ' + await accessToken(), 'content-type': 'application/json' },
-    body: JSON.stringify({ amount: Number(env('PRICE')), currency: 'USD', configurations: { allowed_payment_methods: ['card'], hosted_checkout_parameters: {
-      description: '2027 Command Center', success_url: `${origin}/unlock`, failure_url: `${origin}/?payment=failed#buy`, udf1: PRODUCT } } }) });
+    body: JSON.stringify({ amount: t.total, currency: 'USD', configurations: { allowed_payment_methods: ['card'], hosted_checkout_parameters: {
+      description: `2027 Command Center $${t.price.toFixed(2)} + $${t.tax.toFixed(2)} sales tax`, success_url: `${origin}/unlock`, failure_url: `${origin}/?payment=failed#buy`, udf1: PRODUCT } } }) });
   const j = await r.json(), key = j.payments_session?.access_key;
   if (!key) throw new Error('Zoho checkout failed: ' + (j.message || r.status));
   return `${base()}/hostedcheckout/${encodeURIComponent(key)}`;
@@ -77,7 +80,7 @@ const welcome = link => page('Your dashboard is ready', `<h1>Thank you. Here's y
 
 export default async req => {
   const url = new URL(req.url), secret = env('ACCESS_SECRET');
-  if (secret.length < 32 || NEEDED.some(k => !env(k)) || !(Number(env('PRICE')) > 0)) return html(page('Not set up', '<h1>Checkout isn\'t set up yet</h1>'), 503);
+  if (secret.length < 32 || NEEDED.some(k => !env(k)) || !(totals().total > 0)) return html(page('Not set up', '<h1>Checkout isn\'t set up yet</h1>'), 503);
 
   if (url.pathname === '/buy') {
     try { return new Response(null, { status: 303, headers: { location: await checkoutUrl(url.origin), 'cache-control': 'no-store' } }); }

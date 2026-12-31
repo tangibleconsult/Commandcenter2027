@@ -21,14 +21,15 @@ Landing page, live demo and paid download for the 2027 Command Center dashboard.
 
    | Name | Value |
    | --- | --- |
-   | `PRICE` | Dollars, for example `29` |
+   | `PRICE` | Dollars before tax, for example `29` |
+   | `TAX_RATE` | Optional. Sales tax percent added to every purchase; `6.35` if left out |
    | `ZOHO_ACCOUNT_ID` | Zoho Payments account ID |
    | `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN` | From step 3 |
    | `ZOHO_SIGNING_KEY` | From step 3 |
    | `ACCESS_SECRET` | A random string of 32 or more characters |
 
 5. **`site/config.js`:** set `checkoutUrl` to `/buy`, and fill in the price and contact email.
-6. **Test with a real card at a $1 price:** buy, download, open the saved link, then refund yourself. Set the real price in both places.
+6. **Test with a real card at a $1 price:** buy, download, open the saved link, then refund yourself. Set the real price in both places, and update the total in `priceNote`.
 
 ## Limits
 
