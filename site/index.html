@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#060d1f;--card:#0f1d3d;--line:#1f3566;--ink:#e8efff;--mute:#a9bbe0;--blue:#2563d9;--cyan:#5ec8ff}
+:root{color-scheme:dark;--bg:#050505;--card:#141414;--line:#2e2e2e;--ink:#fafafa;--mute:#b0b0b0;--blue:#23b729;--cyan:#fafafa}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Manrope,system-ui,sans-serif}
 h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
@@ -26,10 +26,10 @@ a{color:var(--cyan)}
 h1{font-size:clamp(38px,7vw,72px);max-width:13ch}
 .lead{font-size:clamp(18px,2.2vw,21px);color:var(--mute);max-width:54ch}
 .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:999px;font-weight:700;text-decoration:none;background:var(--blue);color:#fff}
-.btn:hover{background:#2f70ee}
-.btn.alt{background:transparent;border:1px solid #3b5ea8;color:var(--ink)}
-.btn.off{background:#24365f;color:#c5d2ef;pointer-events:none}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:999px;font-weight:700;text-decoration:none;background:var(--blue);color:#041505}
+.btn:hover{background:#2fcb35}
+.btn.alt{background:transparent;border:1px solid #686868;color:var(--ink)}
+.btn.off{background:#2b2b2b;color:#d6d6d6;pointer-events:none}
 .shot{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line)}
 .hero .shot{margin-top:22px}
 section{padding-block:72px 0}
@@ -39,7 +39,7 @@ h2{font-size:clamp(28px,4.4vw,42px);max-width:22ch}
 @media(min-width:820px){.row{grid-template-columns:5fr 7fr;gap:48px}.row.flip{grid-template-columns:7fr 5fr}.row.flip>div{order:2}}
 ol{margin:26px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:22px}
 ol li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px}
-ol li::before{content:counter(s);font:700 28px "Space Grotesk";color:var(--cyan)}
+ol li::before{content:counter(s);font:700 28px "Space Grotesk";color:var(--blue)}
 ol b{display:block;font-size:19px}ol span{color:var(--mute)}
 @media(min-width:820px){ol{grid-template-columns:repeat(3,1fr)}}
 .buy{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,5vw,48px);display:grid;gap:16px;justify-items:start}
